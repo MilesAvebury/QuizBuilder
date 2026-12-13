@@ -8,92 +8,118 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Lobster&family=Montserrat:wght@800&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800&family=Oswald:wght@600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--pine:#0d4a35;--red:#c41e3a;--gold:#f3c34b;--acc:light-dark(#a3122b,#f0606f);--bg:light-dark(#efefec,#0f1012);--ink:light-dark(#18191b,#f1f1ef);--card:light-dark(#ffffff,#1b1d21);--line:light-dark(#d6d6d0,#3b3e46);--mut:light-dark(#5c5e64,#a9acb4);--soft:light-dark(#ebebe6,#2b2e35);--field:light-dark(#ffffff,#24272d);--btn:light-dark(#ffffff,#30333b);--btnh:light-dark(#f1f1ed,#3b3f48);--bline:light-dark(#cfcfc9,#4a4e58);--ring:light-dark(rgba(163,18,43,.18),rgba(240,96,111,.28))}
+:root{color-scheme:light dark;--pine:#0d4a35;--red:#c41e3a;--gold:#f3c34b;
+--acc:light-dark(#b3122e,#ff6b7a);--acc2:light-dark(#9a6b00,#f3c34b);--blue:light-dark(#2459c9,#7fb0ff);--grn:light-dark(#1f7a50,#5fd39b);
+--bg:light-dark(#eceef2,#13161c);--ink:light-dark(#161a20,#f2f3f5);--card:light-dark(#ffffff,#1f242d);--line:light-dark(#d5d9e0,#363d4a);--mut:light-dark(#596170,#a7afbd);--soft:light-dark(#eef1f5,#2a303c);
+--field:light-dark(#ffffff,#282e39);--btn:light-dark(#ffffff,#333a48);--btnh:light-dark(#f1f3f7,#3e4657);--bline:light-dark(#c4cad3,#4d5668);--ring:light-dark(rgba(179,18,46,.18),rgba(255,107,122,.3));
+--shadow:light-dark(0 1px 2px rgba(20,25,35,.06),0 1px 2px rgba(0,0,0,.3)),light-dark(0 4px 16px rgba(20,25,35,.06),0 6px 20px rgba(0,0,0,.25))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body.showing{overflow:hidden}
 .scroll{overflow-x:auto}
 button,select,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--bline);border-radius:8px;min-height:40px;padding:0 14px;background:var(--btn);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+button{cursor:pointer;border:1px solid var(--bline);border-radius:9px;min-height:44px;padding:0 16px;background:var(--btn);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 :where(main,.top) button:hover{background:var(--btnh)}
 .slide button,.ctl button{border:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input,select,textarea{font-size:16px;background:var(--field);border:1px solid var(--bline);border-radius:8px;padding:8px 11px;min-height:40px;width:100%}
-textarea{resize:vertical}
+input,select,textarea{font-size:16px;background:var(--field);border:1px solid var(--bline);border-radius:9px;padding:10px 13px;min-height:44px;width:100%}
+textarea{resize:vertical;line-height:1.45}
 :where(input,select,textarea):focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--ring)}
-::placeholder{color:var(--mut);opacity:.8}
-label{display:grid;gap:4px;font-weight:500;font-size:13px;color:var(--mut)}
+::placeholder{color:var(--mut);opacity:.85}
+label{display:grid;gap:6px;font-weight:500;font-size:14px;color:var(--mut)}
 label>input,label>select,label>textarea{color:var(--ink);font-weight:400}
 
-.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;padding:10px 0}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
-.logo{font:600 17px/1.2 Inter,system-ui,sans-serif;margin:0;display:flex;align-items:center;gap:10px}
-.logo i{width:10px;height:10px;border-radius:3px;background:var(--acc)}
-nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-nav button{border-color:transparent;background:transparent;color:var(--mut);box-shadow:none}
-nav button.on,nav button.on:hover{background:var(--soft);color:var(--ink);border-color:var(--line)}
-nav .go,nav .go:hover{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#111);font-weight:600;margin-inline-start:8px;padding:0 20px}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px 28px;padding:12px 32px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.top::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#c41e3a,#f3c34b 50%,#1f7a50)}
+.logo{font:650 18px/1.2 Inter,system-ui,sans-serif;margin:0;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.logo i{width:12px;height:12px;border-radius:4px;background:var(--acc)}
+.qname{font-weight:400;color:var(--mut);overflow:hidden;text-overflow:ellipsis;max-width:28vw}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:11px;margin-inline:auto}
+.tabs button{border:0;background:transparent;color:var(--mut);box-shadow:none;min-height:40px;padding:0 18px}
+.tabs button:hover{color:var(--ink);background:transparent!important}
+.tabs button.on,.tabs button.on:hover{background:var(--btn)!important;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+.acts{display:flex;gap:10px}
+.acts .sec{border-color:var(--acc2);color:var(--acc2);background:transparent;font-weight:600}
+.acts .sec:hover{background:color-mix(in srgb,var(--acc2) 12%,transparent)!important}
+.acts .go,.acts .go:hover{background:var(--acc)!important;border-color:var(--acc);color:light-dark(#fff,#1a0a0c);font-weight:650;padding:0 24px}
 
-
-main{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+main{padding:24px 32px 48px;max-width:2400px;margin:0 auto}
 main[hidden]{display:none}
-.build{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}}
-.side{display:grid;gap:14px}
-.filebar{display:flex;flex-wrap:wrap;gap:8px}
-.filebar button,.filebar .file{flex:1 1 auto;font-size:13px}
-.rnd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px}
-.rnd.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-.rh{display:flex;gap:10px;align-items:center}
-.num{flex:none;width:28px;height:28px;border-radius:7px;background:var(--soft);color:var(--ink);display:grid;place-items:center;font-weight:600;font-size:13px}
-.rnd.music .num{background:var(--acc);color:light-dark(#fff,#111)}
-.rname{font-weight:600}
-.ropts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.ropts label{font-size:12px}.ropts select{font-size:14px;padding:6px;min-height:38px}
-.rnd ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.qb{width:100%;text-align:start;background:transparent;font-weight:400;border:0;min-height:36px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qb{box-shadow:none}.qb:hover{background:var(--soft)!important}
-.qb.on,.qb.on:hover{background:var(--soft);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
-.add{background:transparent;box-shadow:none;border:1px dashed var(--bline);color:var(--mut);min-height:36px;font-size:13px}
+h2,h3{margin:0}
+.colhead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.colhead h2{font-size:15px;font-weight:650;letter-spacing:.01em}
+.colhead span{font-size:14px;color:var(--mut)}
 
-.editor{position:sticky;top:76px;display:grid;gap:18px;scroll-margin-top:76px}
-.flash .fields{animation:flash 1.2s ease-out}
+.build{display:grid;grid-template-columns:minmax(330px,.85fr) minmax(400px,1.1fr) minmax(0,1.75fr);grid-template-areas:"side ed pv";gap:24px;align-items:start}
+@media(max-width:1180px){.build{grid-template-columns:minmax(300px,1fr) minmax(0,1.8fr);grid-template-areas:"side pv" "side ed"}}
+.side{grid-area:side;position:sticky;top:88px;max-height:calc(100vh - 108px);overflow:auto;display:grid;gap:16px;padding:2px 6px 8px 2px;scrollbar-gutter:stable}
+.editor{grid-area:ed;display:grid;gap:18px;scroll-margin-top:96px}
+.pview{grid-area:pv;position:sticky;top:88px;display:grid;gap:12px}
+@media(max-width:1180px){.pview{position:static}}
+
+.rnd{--tc:#2f9e6e;background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--tc);border-radius:12px;padding:16px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.rnd.th-cranberry{--tc:#e0435e}.rnd.th-frost{--tc:#5bbbe0}.rnd.th-ginger{--tc:#c98a52}
+.rnd.on{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc),var(--shadow);background:linear-gradient(color-mix(in srgb,var(--tc) 9%,var(--card)),var(--card) 140px)}
+.rh{display:flex;gap:12px;align-items:center}
+.num{flex:none;width:34px;height:34px;border-radius:9px;background:var(--tc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.th-frost .num{color:#0b2a36}
+.rtag{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--acc2) 18%,transparent);color:var(--acc2)}
+.rname{font-weight:650;font-size:17px}
+.ropts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.ropts label{font-size:13px}.ropts select{font-size:15px;padding:8px 10px}
+.rnd ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.qb{width:100%;text-align:start;background:transparent;font-weight:400;border:0;box-shadow:none;min-height:42px;padding:8px 12px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qb:hover{background:var(--soft)!important}
+.qb.on,.qb.on:hover{background:color-mix(in srgb,var(--tc) 20%,var(--card))!important;font-weight:600;box-shadow:inset 4px 0 0 var(--tc)}
+.add{background:transparent;box-shadow:none;border:1.5px dashed var(--bline);color:var(--mut);font-size:15px}
+.add:hover{color:var(--ink);border-color:var(--tc)}
+
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:grid;gap:16px;box-shadow:var(--shadow)}
+.card2>h3,.panel>h2{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:650}
+.card2>h3::before,.panel>h2::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--dot,var(--acc))}
+.d-red{--dot:var(--acc)}.d-blue{--dot:var(--blue)}.d-gold{--dot:var(--acc2)}.d-green{--dot:var(--grn)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:14px}
+.flash>.card2:first-of-type{animation:flash 1.2s ease-out}
 @keyframes flash{from{box-shadow:0 0 0 3px var(--acc)}to{box-shadow:0 0 0 3px transparent}}
-@media(max-width:900px){.editor{position:static}}
-.pvt{display:inline-flex;gap:2px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:9px;justify-self:start}.pvt button{border:0;box-shadow:none;background:transparent;min-height:34px;font-size:13px;color:var(--mut)}.pvt button.on,.pvt button.on:hover{background:var(--btn);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.prev .slide{border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 8px 24px rgba(0,0,0,.08)}
-.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,140px);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
-.fields .wide{grid-column:1/-1}
-.media{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
-.media>b{flex:1 1 100%;font-size:13px;font-weight:500;color:var(--mut)}
-.media label{flex:1 1 110px}
-.media .hint{flex:1 1 100%;font-size:13px;color:var(--mut);margin:0}
-.file{position:relative;display:inline-grid;place-items:center;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--bline);background:var(--btn);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:500;color:var(--ink);cursor:pointer}
+.mrow2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mrow2 label{flex:1 1 150px}
+.hint{font-size:14px;color:var(--mut);margin:0}
+.file{font-size:16px;position:relative;display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--bline);background:var(--btn);box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:500;color:var(--ink);cursor:pointer}
 .file:hover{background:var(--btnh)}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .file:focus-within{outline:2px solid var(--acc)}
-.qact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
-.qact .del{margin-inline-start:auto;color:var(--acc)}
-.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:40px;text-align:center;color:var(--mut)}
+.qact{display:flex;flex-wrap:wrap;gap:10px}
+.qact .del{margin-inline-start:auto;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,var(--bline))}
+.empty{background:var(--card);border:1.5px dashed var(--bline);border-radius:12px;padding:48px;text-align:center;color:var(--mut)}
+.pvt{display:inline-flex;gap:3px;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:11px;flex-wrap:wrap}
+.pvt button{border:0;box-shadow:none;background:transparent;min-height:38px;font-size:14px;color:var(--mut);padding:0 14px}
+.pvt button:hover{color:var(--ink);background:transparent!important}
+.pvt button.on,.pvt button.on:hover{background:var(--btn)!important;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+.prev .slide{border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.15),0 16px 40px rgba(0,0,0,.2)}
+.pinfo{margin:0;font-size:14px;color:var(--mut)}
 
-.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:start}
-@media(max-width:900px){.teams{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px}
-.panel h2{margin:0;font:600 17px/1.3 Inter,system-ui,sans-serif}
+.settings{display:grid;grid-template-columns:minmax(420px,1fr) minmax(0,1.5fr);gap:28px;align-items:start}
+.scol{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;align-items:start}
+.spv{position:sticky;top:88px;display:grid;gap:12px}
+.filebar{display:flex;flex-wrap:wrap;gap:10px}
+.filebar>*{flex:1 1 150px}
+
+.teams{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,2.2fr);gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;display:grid;gap:16px;box-shadow:var(--shadow)}
 .panel p{margin:0;color:var(--mut)}
-#teamlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-#teamlist li{display:flex;gap:8px}
+#teamlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#teamlist li{display:flex;gap:10px}
 #teamlist button{flex:none;color:var(--acc)}
 table{border-collapse:collapse;width:100%}
-th,td{padding:6px;text-align:center;border-bottom:1px solid var(--line)}
-th{font-size:12px;font-weight:500;color:var(--mut)}
-th:first-child,td:first-child{text-align:start;font-weight:500}
-td input{width:72px;text-align:center;padding:6px}
-td.tot{font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
-.panel .row{display:flex;flex-wrap:wrap;gap:8px}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:13px;font-weight:600;color:var(--mut)}
+th:first-child,td:first-child{text-align:start;font-weight:600}
+td input{width:84px;text-align:center;padding:8px}
+td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:var(--acc2)}
+.panel .row{display:flex;flex-wrap:wrap;gap:10px}
 .danger{color:var(--acc)}
+.keys{font-size:14px;color:var(--mut);margin:0}
 
 /* slides */
 .slide{position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;color:#fff;display:grid;place-items:center;text-align:center;font-family:Nunito,system-ui,sans-serif}
@@ -159,10 +185,10 @@ td.tot{font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
 .hasimg .play{width:6cqw;height:6cqw}.hasimg .play svg{width:2.8cqw;height:2.8cqw}
 .hasimg .ans{font-size:3cqw}
 .bgrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.bgrow .file,.bgrow button{min-height:36px;font-size:13px;padding:0 12px}
-.thumb{flex:none;width:64px;height:36px;border-radius:6px;background:var(--soft) center/cover;border:1px solid var(--line)}
-.shade{flex:1 1 120px;font-size:12px}.shade input{padding:0;min-height:30px;accent-color:var(--acc);border:0;background:none}
-.bgtitle{font-size:13px;font-weight:500;color:var(--mut);flex:1 1 100%}
+.bgrow{gap:10px}
+.thumb{flex:none;width:80px;height:45px;border-radius:6px;background:var(--soft) center/cover;border:1px solid var(--line)}
+.shade{flex:1 1 130px;font-size:13px}.shade input[type=range]{padding:0;min-height:30px;accent-color:var(--acc);border:0;background:none}
+.bgtitle{font-size:14px;font-weight:500;color:var(--mut);flex:1 1 100%}
 
 /* presenter view */
 #pres{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0f1012;color:#f1f1ef;color-scheme:dark;--card:#1b1d21;--line:#3b3e46;--soft:#2b2e35;--mut:#a9acb4;--ink:#f1f1ef;--acc:#f0606f;--field:#24272d;--btn:#30333b;--btnh:#3b3f48;--bline:#4a4e58;--ring:rgba(240,96,111,.28)}
@@ -203,20 +229,23 @@ td.tot{font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
 .audhint{position:absolute;inset:auto 0 24px;margin:auto;width:max-content;max-width:90vw;z-index:7;background:rgba(0,0,0,.7);color:#fff;padding:12px 18px;border-radius:10px;font:500 15px/1.4 Inter,system-ui,sans-serif;text-align:center}
 .audwait{color:#fff;font:500 18px Inter,system-ui,sans-serif;opacity:.7}
 .hcset .slide h1,.hcset .slide h2{color:var(--hc)!important}
-.prev .slide button,.prev .slide input{pointer-events:none}
-.hset{background:var(--card);border:1px solid var(--line);border-radius:10px}
-.hset summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}
-.hset[open] summary{border-bottom:1px solid var(--line)}
-#hsetbody{display:grid;gap:10px;padding:12px 14px 14px}
+#spreview .slide button,#spreview .slide input,.tb .slide,.tb .slide *{pointer-events:none}
+.thumbs.q2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 .hrow label{flex:1 1 120px}
 input[type=color]{padding:4px;height:40px;cursor:pointer}
-.hint2{margin:0;font-size:12px;color:var(--mut)}
-.pvnote{font-size:13px;color:var(--mut);padding:0 10px;align-self:center}
-.fsample{font:var(--hw,700) calc(30px*var(--hs,1))/1.1 var(--hf,'Mountains of Christmas'),Georgia,serif;color:var(--acc);margin:-6px 0 0}
-.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:500}
+.hint2{margin:0;font-size:14px;color:var(--mut)}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tb{display:grid;gap:6px;padding:6px;border-radius:10px;border:2px solid transparent;background:var(--card);box-shadow:var(--shadow);min-height:0;text-align:start;font-size:13px;color:var(--mut)}
+.tb .slide{border-radius:6px;pointer-events:none}
+.tb:hover{border-color:var(--bline)}
+.tb.on{border-color:var(--acc);color:var(--ink);font-weight:600}
+.spvh{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.spvh label{width:200px}
+.fsample{font:var(--hw,700) calc(34px*var(--hs,1))/1.1 var(--hf,'Mountains of Christmas'),Georgia,serif;color:var(--acc2);margin:0}
+.chk{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--ink);font-weight:500}
 .chk input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
-.chk small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.chk small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 /* show */
 #show{position:fixed;inset:0;z-index:50;background:#03130d}
 #show[hidden]{display:none}
@@ -239,33 +268,54 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
 </head>
 <body>
 <header class="top">
-  <div class="wrap">
-    <h1 class="logo"><i></i>Quiz builder</h1>
-    <nav>
-      <button data-tab="build" class="on">Build the quiz</button>
-      <button data-tab="teams">Teams and scores</button>
-      <button data-act="presenter" title="Notes on your laptop, slides on the TV">Presenter view</button>
-      <button class="go" data-act="present">Present</button>
-    </nav>
+  <h1 class="logo"><i></i>Quiz builder<span class="qname" id="qname"></span></h1>
+  <nav class="tabs">
+    <button data-tab="build" class="on">Build the quiz</button>
+    <button data-tab="settings">Quiz settings</button>
+    <button data-tab="teams">Teams and scores</button>
+  </nav>
+  <div class="acts">
+    <button class="sec" data-act="presenter" title="Notes on your laptop, slides on the TV">Presenter view</button>
+    <button class="go" data-act="present">Present</button>
   </div>
 </header>
 
 <main id="build">
   <div class="build">
-    <div class="side">
-      <label>Quiz title<input id="qtitle"></label>
-      <label>Heading font on slides<select id="hfont"></select></label>
-      <p class="fsample" aria-hidden="true">Round 1 · The answers</p>
-      <details class="hset" id="hset"><summary>Slide headings: colour, size and wording</summary><div id="hsetbody"></div></details>
-      <div id="titlebg"></div>
-      <div class="filebar">
-        <button data-act="export">Save quiz file</button>
-        <label class="file">Open quiz file<input type="file" accept=".json,application/json" id="importer"></label>
-        <button data-act="blank">Start a new quiz</button>
-      </div>
-      <div id="rounds"></div>
+    <aside class="side">
+      <div class="colhead"><h2>Rounds</h2><span id="rcount"></span></div>
+      <div id="rounds" style="display:grid;gap:16px"></div>
+    </aside>
+    <section class="editor" id="editor"></section>
+    <section class="pview" id="pview"></section>
+  </div>
+</main>
+
+<main id="settings" hidden>
+  <div class="settings">
+    <div class="scol">
+      <section class="panel"><h2>Quiz</h2>
+        <label>Quiz title<input id="qtitle"></label>
+        <div class="filebar">
+          <button data-act="export">Save quiz file</button>
+          <label class="file">Open quiz file<input type="file" accept=".json,application/json" id="importer"></label>
+          <button data-act="blank">Start a new quiz</button>
+        </div>
+        <p class="hint2">Your quiz saves itself in this browser as you work. Save a quiz file now and then as a backup.</p>
+      </section>
+      <section class="panel d-gold"><h2>Welcome and winner slides</h2><div id="titlebg"></div></section>
+      <section class="panel d-blue"><h2>Headings</h2>
+        <label>Heading font<select id="hfont"></select></label>
+        <p class="fsample" aria-hidden="true">Round 1 · The answers</p>
+        <div id="hstyle" style="display:grid;gap:14px"></div>
+      </section>
+      <section class="panel d-green"><h2>Wording</h2><div id="hwords" style="display:grid;gap:14px"></div></section>
     </div>
-    <div class="editor" id="editor"></div>
+    <div class="spv">
+      <div class="spvh"><div class="colhead"><h2>Slide preview</h2></div><label>Show round<select id="sround"></select></label></div>
+      <div class="prev" id="spreview"></div>
+      <div class="thumbs" id="sthumbs"></div>
+    </div>
   </div>
 </main>
 
@@ -323,15 +373,15 @@ const FONTS={festive:['Christmas lettering',"'Mountains of Christmas'",1,700],el
 function applyFont(){const f=FONTS[S.font]||FONTS.festive,de=document.documentElement,st=de.style;st.setProperty('--hf',f[1]);st.setProperty('--hs',f[2]);st.setProperty('--hw',f[3]);
   if(S.hcolor)st.setProperty('--hc',S.hcolor);else st.removeProperty('--hc');de.classList.toggle('hcset',!!S.hcolor);st.setProperty('--hz',{small:.8,large:1.2}[S.hsize]||1)}
 const WD={
-  welcome:['Welcome slide, line above the title',()=>'Welcome to',{k:'title'}],
-  answers:['Answers slide heading',()=>'The answers',{k:'answers'}],
-  answersSub:['Answers slide, line below',()=>"Swap answer sheets and mark each other's",{k:'answers'}],
-  mark:['Scoring slide heading (one-screen Present)',()=>'Enter the scores',{k:'mark'}],
-  markTv:['Holding slide on the TV while you score (presenter view)',()=>'Marking in progress',{k:'mark',tv:true}],
-  markTvSub:['Holding slide, line below',()=>'The scores will be revealed shortly',{k:'mark',tv:true}],
-  board:['Leaderboard heading',()=>'Leaderboard',{k:'board'}],
-  drum:['Before the winner is revealed',()=>'And the winner is…',{k:'final',rev:false}],
-  champs:["Line above the winner's name",()=>`The champions of ${S.title} are`,{k:'final',rev:true}]};
+  welcome:['Welcome slide, line above the title',()=>'Welcome to','title'],
+  answers:['Answers slide heading',()=>'The answers','answers'],
+  answersSub:['Answers slide, line below',()=>"Swap answer sheets and mark each other's",'answers'],
+  mark:['Scoring slide heading (one-screen Present)',()=>'Enter the scores','mark'],
+  markTv:['Holding slide on the TV while you score (presenter view)',()=>'Marking in progress','marktv'],
+  markTvSub:['Holding slide, line below',()=>'The scores will be revealed shortly','marktv'],
+  board:['Leaderboard heading',()=>'Leaderboard','board'],
+  drum:['Before the winner is revealed',()=>'And the winner is…','drum'],
+  champs:["Line above the winner's name",()=>`The champions of ${S.title} are`,'final']};
 const w=k=>esc((S.words?.[k]||'').trim()||WD[k][1]());
 const Q=(text,answer)=>({id:uid(),text,answer,points:1,image:null,audio:null,start:0,dur:0});
 const team=name=>({id:uid(),name});
@@ -346,7 +396,7 @@ if(!S||!Array.isArray(S.rounds))S=blank();
 S.scores=S.scores||{};
 let saveT;
 const save=()=>{if(AUD)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)};
-let sel={r:0,q:0},prevAns=false,prevSign=null,mode='build';
+let sel={r:0,q:0},prevAns=false,mode='build';
 const AUD=location.hash==='#audience';
 addEventListener('pagehide',()=>{if(AUD)return;clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
 
@@ -401,8 +451,8 @@ function slideHTML(s,rev){
       return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h2>${w('mark')}</h2><div class="mark">${S.teams.map(t=>`<div class="mrow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" inputmode="decimal" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button></div>`).join('')}</div>`,'',RB);
     case 'board':return frame(r.theme,`<p class="kick">${s.ri===last?'Before the big reveal':'Scores after round '+(s.ri+1)}</p><h2>${w('board')}</h2>${boardHTML(standings(s.ri),true)}`,'',RB);
     case 'final':{
-      const rows=standings(last),w=rows.filter(x=>x.rank===1).map(x=>esc(x.t.name));
-      return rev?frame('cranberry',`<p class="kick">${w('champs')}</p><h1>${w.join(' & ')||'Nobody yet'}</h1>${boardHTML(rows,false)}`,'',TB):
+      const rows=standings(last),win=rows.filter(x=>x.rank===1).map(x=>esc(x.t.name));
+      return rev?frame('cranberry',`<p class="kick">${w('champs')}</p><h1>${win.join(' & ')||'Nobody yet'}</h1>${boardHTML(rows,false)}`,'',TB):
         frame('cranberry',`<p class="kick">After ${S.rounds.length} rounds</p><h1>${w('drum')}</h1>`,'big',TB);
     }
   }
@@ -412,15 +462,16 @@ function slideHTML(s,rev){
 /* build view */
 function renderBuild(){
   applyFont();
+  $('#qname').textContent=S.title?'· '+S.title:'';
   $('#qtitle').value=S.title;
-  $('#hsetbody').innerHTML=`<div class="hrow"><label>Colour<input type="color" id="hcolor" value="${S.hcolor||'#f3c34b'}"></label><label>Size<select id="hsize">${[['small','Small'],['normal','Normal'],['large','Large']].map(([v,l])=>`<option value="${v}"${(S.hsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
-    ${S.hcolor?'<button data-act="hcreset">Go back to the original colours</button>':'<p class="hint2">Headings are gold, or red on light panels, until you pick a colour.</p>'}
-    ${Object.entries(WD).map(([k,v])=>`<label>${v[0]}<input data-w="${k}" value="${esc(S.words?.[k]||'')}" placeholder="${esc(v[1]())}"></label>`).join('')}
-    <p class="hint2">Leave a box empty to use the wording shown in grey.</p>`;
+  $('#rcount').textContent=`${S.rounds.length} rounds · ${S.rounds.reduce((a,r)=>a+r.questions.length,0)} questions`;
+  $('#hstyle').innerHTML=`<div class="hrow"><label>Colour<input type="color" id="hcolor" value="${S.hcolor||'#f3c34b'}"></label><label>Size<select id="hsize">${[['small','Small'],['normal','Normal'],['large','Large']].map(([v,l])=>`<option value="${v}"${(S.hsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    ${S.hcolor?'<button data-act="hcreset">Go back to the original colours</button>':'<p class="hint2">Headings are gold, or red on light panels, until you pick a colour.</p>'}`;
+  $('#hwords').innerHTML=Object.entries(WD).map(([k,v])=>`<label>${v[0]}<input data-w="${k}" value="${esc(S.words?.[k]||'')}" placeholder="${esc(v[1]())}"></label>`).join('')+'<p class="hint2">Leave a box empty to use the wording shown in grey. Click into a box to preview its slide.</p>';
   $('#hfont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${(S.font||'festive')===k?' selected':''}>${f[0]}</option>`).join('');
-  $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background for the welcome and winner slides');
-  $('#rounds').innerHTML=S.rounds.map((r,ri)=>`<section class="rnd ${ri===sel.r?'on':''} ${r.type==='music'?'music':''}">
-    <div class="rh"><span class="num">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name"></div>
+  $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background picture');
+  $('#rounds').innerHTML=S.rounds.map((r,ri)=>`<section class="rnd th-${r.theme} ${ri===sel.r?'on':''}">
+    <div class="rh"><span class="num">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name">${r.type==='music'?'<span class="rtag">Music</span>':''}</div>
     <div class="ropts">
       <label>Type<select data-r="${ri}" data-rf="type"><option value="standard"${r.type==='standard'?' selected':''}>Standard</option><option value="music"${r.type==='music'?' selected':''}>Music</option></select></label>
       <label>Colour<select data-r="${ri}" data-rf="theme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${r.theme===k?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -431,51 +482,73 @@ function renderBuild(){
     <button class="add" data-act="addq" data-r="${ri}">Add question</button>
   </section>`).join('');
   renderEditor();
+  if(!$('#settings').hidden)renderSign();
 }
 const bgRow=(id,shade,box,attr,title)=>`<div class="bgrow"><span class="bgtitle">${title}</span>${id?`<span class="thumb" style="background-image:url('${media.get(id)||''}')"></span>`:''}<span class="file">${id?'Change':'Add a picture'}<input type="file" accept="image/*" data-bgup ${attr}></span>${id?`<button data-act="rmbg" ${attr}>Remove</button><label class="shade">Darken<input type="range" min="0" max="80" step="5" data-shade ${attr} value="${shade??45}"></label><label class="shade">Text<select data-box ${attr}>${[['dark','Dark panel'],['light','Light panel'],['none','No panel']].map(([v,l])=>`<option value="${v}"${(box||'dark')===v?' selected':''}>${l}</option>`).join('')}</select></label>`:''}</div>`;
 const qLabel=(q,qi)=>`${qi+1}. ${q.audio?'♪ ':''}${esc(q.text)||'New question'}`;
 const curQ=()=>S.rounds[sel.r]?.questions[sel.q];
+function pviewHTML(){
+  const r=S.rounds[sel.r];
+  return `<div class="colhead"><h2>Slide preview: ${prevAns?'answer':'question'} slide</h2></div>
+  <div class="prev">${prevHTML()}</div>
+  <div class="thumbs q2">${[0,1].map(v=>`<div class="tb ${!!v===prevAns?'on':''}" role="button" tabindex="0" data-act="pv" data-v="${v}">${qSlide(sel.r,sel.q,!!v)}<span>${v?'Answer slide':'Question slide'}</span></div>`).join('')}</div>
+  <p class="pinfo">Round ${sel.r+1}: ${esc(r.name)} · question ${sel.q+1} of ${r.questions.length} · ${THEMES[r.theme]}${r.bg?' with your background picture':''}</p>`;
+}
 function renderEditor(){
   const r=S.rounds[sel.r],q=curQ();
-  if(!q){$('#editor').innerHTML=`<div class="empty">This round has no questions yet. Use “Add question” to start.</div>`;return}
+  if(!q){$('#editor').innerHTML=`<div class="empty">This round has no questions yet. Use “Add question” to start.</div>`;$('#pview').innerHTML='';return}
   const music=r.type==='music';
-  $('#editor').innerHTML=`<div class="pvt" role="group" aria-label="Preview"><button data-act="pv" data-v="0" class="${prevSign||prevAns?'':'on'}">Question slide</button><button data-act="pv" data-v="1" class="${!prevSign&&prevAns?'on':''}">Answer slide</button>${prevSign?'<span class="pvnote">Previewing a heading slide</span>':''}</div>
-  <div class="prev">${prevHTML()}</div>
-  <div class="fields">
-    <label class="wide">Question<textarea data-f="text" rows="3" placeholder="${music?'Name the song and the artist':'Type your question'}">${esc(q.text)}</textarea></label>
-    <label class="chk wide"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question number (and picture). You'll still see the question in presenter view.</small></span></label>
-    <label>Answer<input data-f="answer" value="${esc(q.answer)}"></label>
-    <label>Points<input type="number" min="0" step="0.5" data-f="points" value="${q.points}"></label>
-    <label class="wide">Presenter notes<textarea data-f="notes" rows="2" placeholder="Only you see these, on your laptop in presenter view. For example: also accept 'Rudi'.">${esc(q.notes||'')}</textarea></label>
-    <div class="media"><b>Question picture (shown in the middle, under the question)</b>
+  $('#pview').innerHTML=pviewHTML();
+  $('#editor').innerHTML=`<div class="colhead"><h2>Question ${sel.q+1}</h2><span>Round ${sel.r+1}: ${esc(r.name)}</span></div>
+  <section class="card2 d-red"><h3>Question and answer</h3>
+    <label>Question<textarea data-f="text" rows="3" placeholder="${music?'Name the song and the artist':'Type your question'}">${esc(q.text)}</textarea></label>
+    <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question number (and picture). You'll still see the question in presenter view.</small></span></label>
+    <div class="two"><label>Answer<input data-f="answer" value="${esc(q.answer)}"></label>
+    <label>Points<input type="number" min="0" step="0.5" data-f="points" value="${q.points}"></label></div>
+    <label>Presenter notes<textarea data-f="notes" rows="3" placeholder="Only you see these, on your laptop in presenter view. For example: also accept 'Rudi'.">${esc(q.notes||'')}</textarea></label>
+  </section>
+  <section class="card2 d-blue"><h3>Pictures</h3>
+    <div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Question picture, shown in the middle under the question</b>
       <span class="file">${q.image?'Change picture':'Add a picture'}<input type="file" accept="image/*" data-up="image"></span>
       ${q.image?'<button data-act="rmimg">Remove picture</button>':''}</div>
-    <div class="media"><b>Answer picture (optional, replaces the question picture when the answer is shown)</b>
+    <div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Answer picture (optional), replaces the question picture when the answer is shown</b>
       <span class="file">${q.ansImage?'Change answer picture':'Add an answer picture'}<input type="file" accept="image/*" data-up="ansImage"></span>
       ${q.ansImage?'<button data-act="rmans">Remove answer picture</button>':''}</div>
-    <div class="media"><b>${music?'Music clip':'Sound clip (optional)'}</b>
-      <span class="file">${q.audio?'Change clip':'Add an audio file'}<input type="file" accept="audio/*" data-up="audio"></span>
+  </section>
+  <section class="card2 d-gold"><h3>${music?'Music clip':'Sound clip (optional)'}</h3>
+    <div class="mrow2"><span class="file">${q.audio?'Change clip':'Add an audio file'}<input type="file" accept="audio/*" data-up="audio"></span>
       ${q.audio?`<button data-act="rmaudio">Remove clip</button>
       <label>Start at (seconds)<input type="number" min="0" step="1" data-f="start" value="${q.start||0}"></label>
-      <label>Play for (seconds, 0 = all)<input type="number" min="0" step="1" data-f="dur" value="${q.dur||0}"></label>`:''}
-      <p class="hint">${q.audio?'Press the gold button on the slide to test it.':'MP3, M4A or WAV files from your Mac all work. The clip is kept in this browser.'}</p></div>
-    <div class="qact">
-      <button data-act="up">Move up</button><button data-act="down">Move down</button>
-      <button data-act="dup">Duplicate</button><button class="del" data-act="delq">Delete question</button>
-    </div>
+      <label>Play for (seconds, 0 = all)<input type="number" min="0" step="1" data-f="dur" value="${q.dur||0}"></label>`:''}</div>
+    <p class="hint">${q.audio?'Press the gold button on the preview slide to test it.':'MP3, M4A or WAV files from your Mac all work. The clip is kept in this browser.'}</p>
+  </section>
+  <div class="qact">
+    <button data-act="up">Move up</button><button data-act="down">Move down</button>
+    <button data-act="dup">Duplicate</button><button class="del" data-act="delq">Delete question</button>
   </div>`;
+}
+const SIGNS={title:['Welcome',{k:'title'}],round:['Round intro',{k:'round'}],answers:['Answers',{k:'answers'}],mark:['Scoring (one screen)',{k:'mark'}],marktv:['TV holding slide',{k:'mark',tv:true}],board:['Leaderboard',{k:'board'}],drum:['Winner, before reveal',{k:'final'}],final:['Winner',{k:'final'},true]};
+let sign='title',sRound=0;
+function renderSign(){
+  if(!$('#spreview'))return;
+  sRound=Math.min(sRound,S.rounds.length-1);
+  const one=k=>{const [,o,rev]=SIGNS[k];return slideHTML({...o,ri:sRound},!!rev)};
+  $('#sround').innerHTML=S.rounds.map((r,i)=>`<option value="${i}"${i===sRound?' selected':''}>Round ${i+1}: ${esc(r.name)}</option>`).join('');
+  $('#spreview').innerHTML=one(sign);
+  $('#sthumbs').innerHTML=Object.entries(SIGNS).map(([k,v])=>`<div class="tb ${k===sign?'on':''}" role="button" tabindex="0" data-act="sign" data-k="${k}">${one(k)}<span>${v[0]}</span></div>`).join('');
+  growBars();
 }
 function toEditor(){
   const ed=$('#editor'),t=ed.getBoundingClientRect().top;
   if(t<60||t>innerHeight*.4)ed.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
   ed.classList.remove('flash');void ed.offsetWidth;ed.classList.add('flash');
 }
-function prevHTML(){if(prevSign){growBars();return slideHTML({k:prevSign.k,ri:Math.max(0,sel.r),tv:prevSign.tv},!!prevSign.rev)}return qSlide(sel.r,sel.q,prevAns)}
-function showSign(sg){const was=JSON.stringify(prevSign);prevSign=sg;if(JSON.stringify(sg)!==was)renderEditor();else refreshPreview()}
+function prevHTML(){return qSlide(sel.r,sel.q,prevAns)}
+function showSign(k){if(k&&SIGNS[k])sign=k;renderSign()}
 function refreshPreview(){
   if(!curQ())return;
-  if(prevSign){const p=$('#editor .prev');if(p)p.innerHTML=prevHTML();return}
-  const p=$('#editor .prev');if(p)p.innerHTML=prevHTML();
+  if(!$('#settings').hidden)renderSign();
+  const p=$('#pview .prev');if(p)p.innerHTML=prevHTML();$$('#pview .tb').forEach(t=>{const v=t.dataset.v==='1';t.innerHTML=qSlide(sel.r,sel.q,v)+`<span>${v?'Answer slide':'Question slide'}</span>`});
   const b=$(`.qb[data-r="${sel.r}"][data-q="${sel.q}"]`);if(b)b.innerHTML=qLabel(curQ(),sel.q);
 }
 
@@ -486,7 +559,7 @@ function renderTeams(){
 }
 function setTab(t){
   $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-  $('#build').hidden=t!=='build';$('#teams').hidden=t!=='teams';
+  $('#build').hidden=t!=='build';$('#teams').hidden=t!=='teams';$('#settings').hidden=t!=='settings';
   if(t==='teams')renderTeams();else renderBuild();
 }
 
@@ -505,7 +578,7 @@ function buildDeck(){
 }
 const canReveal=s=>(s.k==='q'&&!s.ans&&S.rounds[s.ri].reveal==='each')||s.k==='final';
 const revLabel=s=>s.k==='final'?'Reveal winner':revealed?'Hide answer':'Show answer';
-function growBars(){requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#stage .bar i,#pslide .bar i,#pnext .bar i,.prev .bar i').forEach(i=>i.style.width=i.dataset.w+'%')))}
+function growBars(){requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.slide .bar i').forEach(i=>i.style.width=i.dataset.w+'%')))}
 function notesHTML(s){
   const r=S.rounds[s.ri];
   switch(s.k){
@@ -595,7 +668,7 @@ function exitShow(){
   mode='build';
   stopAudio();$('#show').hidden=true;document.body.classList.remove('showing');cancelAnimationFrame(raf);
   if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
-  setTab($('#teams').hidden?'build':'teams');
+  setTab(!$('#teams').hidden?'teams':!$('#settings').hidden?'settings':'build');
 }
 function fs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here'))}catch(e){toast('Full screen is not available here')}}
 let idleT;
@@ -681,14 +754,15 @@ document.addEventListener('click',e=>{
     case 'reveal':if(canReveal(deck[pos])){revealed=!revealed;renderShow()}break;
     case 'fs':fs();break;
     case 'play':toggleAudio();break;
-    case 'sel':stopAudio();prevSign=null;sel={r:R,q:Qi};renderBuild();toEditor();break;
+    case 'sel':stopAudio();sel={r:R,q:Qi};renderBuild();toEditor();break;
     case 'addq':S.rounds[R].questions.push(Q(S.rounds[R].type==='music'?'Name the song and the artist':'',''));sel={r:R,q:S.rounds[R].questions.length-1};save();renderBuild();toEditor();$('#editor textarea')?.focus({preventScroll:true});break;
     case 'up':case 'down':{const to=sel.q+(b.dataset.act==='up'?-1:1);if(to<0||to>=qs.length)break;[qs[sel.q],qs[to]]=[qs[to],qs[sel.q]];sel.q=to;save();renderBuild();break}
     case 'dup':qs.splice(sel.q+1,0,{...qs[sel.q],id:uid()});sel.q++;save();renderBuild();break;
     case 'delq':confirmClick(b,()=>{qs.splice(sel.q,1);sel.q=Math.min(sel.q,qs.length-1);save();renderBuild()});break;
-    case 'hcreset':S.hcolor=null;save();renderBuild();showSign(prevSign||{k:'round'});break;
+    case 'sign':showSign(b.dataset.k);break;
+    case 'hcreset':S.hcolor=null;save();renderBuild();showSign();break;
     case 'rmbg':if(b.dataset.t)S.titleBg=null;else S.rounds[R].bg=null;save();renderBuild();break;
-    case 'pv':prevSign=null;prevAns=b.dataset.v==='1';renderEditor();break;
+    case 'pv':prevAns=b.dataset.v==='1';$('#pview').innerHTML=pviewHTML();break;
     case 'rmans':curQ().ansImage=null;save();renderBuild();break;
     case 'rmimg':curQ().image=null;save();renderBuild();break;
     case 'rmaudio':stopAudio();curQ().audio=null;save();renderBuild();break;
@@ -702,8 +776,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const el=e.target,d=el.dataset;
-  if(el.id==='qtitle'){S.title=el.value;save();return}
-  if(el.id==='hcolor'){S.hcolor=el.value;save();applyFont();showSign(prevSign||{k:'round'});return}
+  if(el.id==='qtitle'){S.title=el.value;save();$('#qname').textContent=S.title?'· '+S.title:'';renderSign();return}
+  if(el.id==='hcolor'){S.hcolor=el.value;save();applyFont();showSign();return}
   if(d.w){(S.words??={})[d.w]=el.value;save();showSign(WD[d.w][2]);return}
   if(d.f==='show'){curQ().hideText=!el.checked;save();refreshPreview();return}
   if(d.f){const q=curQ();q[d.f]=['points','start','dur'].includes(d.f)?Math.max(0,+el.value||0):el.value;save();if(!['start','dur','notes'].includes(d.f))refreshPreview();return}
@@ -716,7 +790,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('focusin',e=>{
   const el=e.target;if(mode!=='build')return;
   if(el.dataset?.w)showSign(WD[el.dataset.w][2]);
-  else if(el.id==='hcolor'||el.id==='hsize')showSign(prevSign||{k:'round'});
+  else if(el.id==='hcolor'||el.id==='hsize')showSign();
 });
 document.addEventListener('change',e=>{
   const el=e.target,d=el.dataset;
@@ -726,8 +800,9 @@ document.addEventListener('change',e=>{
   if('bgup' in d&&el.files[0]){const f=el.files[0],id=uid();putMedia(id,f).then(()=>{if(d.t){S.titleBg=id;toast('Shown on the welcome and winner slides')}else{S.rounds[+d.r].bg=id;sel={r:+d.r,q:0}}save();renderBuild()});return}
   if(el.id==='importer'){importQuiz(el.files[0]);el.value='';return}
   if(el.id==='hfont'){S.font=el.value;save();applyFont();return}
-  if(el.id==='hsize'){S.hsize=el.value;save();applyFont();showSign(prevSign||{k:'round'});return}
+  if(el.id==='hsize'){S.hsize=el.value;save();applyFont();showSign();return}
   if(el.id==='hcolor'){if(!$('[data-act=hcreset]'))renderBuild();return}
+  if(el.id==='sround'){sRound=+el.value;renderSign();return}
   if(el.id==='jump'||el.id==='pjump'){go(+el.value);el.blur()}
   if(el.id==='qtitle')renderBuild();
 });
@@ -740,7 +815,7 @@ function key(k,e){
   else if(k==='Escape'&&!document.fullscreenElement&&mode!=='aud')exitShow();
 }
 document.addEventListener('keydown',e=>{
-  if(mode==='build')return;
+  if(mode==='build'){if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.tb')){e.preventDefault();e.target.click()}return}
   if(e.target.matches('input,textarea,select')){if(e.key==='Enter')e.target.blur();return}
   if(mode==='aud'){if(e.key==='f'||e.key==='F')fs();else{window.opener?.postMessage({t:'key',k:e.key},'*');if([' ','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()}return}
   if(mode==='show')idle();
