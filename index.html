@@ -181,7 +181,15 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .slide.pic .ans{background:var(--gold);color:#3a2300}
 .hasimg .in{height:50cqw;grid-template-rows:auto minmax(0,1fr);gap:1.2cqw;align-content:stretch}
 .hasimg .qtext{font-size:3.4cqw}.hasimg .qtext.long{font-size:2.7cqw}
-.qimg{height:100%;max-width:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.45))}
+.qimg{box-sizing:border-box;display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;align-self:center;justify-self:center;border-radius:.5cqw;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.5)}
+.ps-white .qimg{padding:.7cqw;background:#fff}
+.ps-gold .qimg{padding:.7cqw;background:linear-gradient(135deg,#f8d77a,#d9a531 45%,#f6cf63 70%,#b8861f)}
+.ps-double .qimg{padding:.45cqw;background:#fff8e6;border:.3cqw solid #e0b043;outline:.25cqw solid #e0b043;outline-offset:.35cqw;border-radius:.3cqw;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.5),0 0 0 .9cqw rgba(0,0,0,.25)}
+.ps-candy .qimg{padding:.9cqw;background:repeating-linear-gradient(45deg,#d62839 0 .9cqw,#fff .9cqw 1.8cqw);border-radius:.8cqw}
+.ps-polaroid .qimg{padding:.9cqw .9cqw 3.4cqw;background:#fdfcf7;border-radius:.2cqw;transform:rotate(-2deg);box-shadow:0 1.2cqw 2.8cqw rgba(0,0,0,.55)}
+.ps-panel .qimg{padding:1.4cqw;background:rgba(12,14,16,.62);border-radius:1.6cqw;-webkit-backdrop-filter:blur(.8cqw);backdrop-filter:blur(.8cqw);box-shadow:0 1cqw 3cqw rgba(0,0,0,.35)}
+.ps-panel.ps-light .qimg{background:rgba(255,255,255,.86)}
+.ps-none .qimg{border-radius:0;box-shadow:none;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.45))}
 .hasimg .play{width:6cqw;height:6cqw}.hasimg .play svg{width:2.8cqw;height:2.8cqw}
 .hasimg .ans{font-size:3cqw}
 .bgrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -367,6 +375,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,10);
 const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
 const KEY='xmas-quiz-v1';
+const PSTYLES={white:'White frame',gold:'Gold frame',double:'Gold double line',candy:'Candy cane',polaroid:'Polaroid',panel:'Panel',none:'No frame'};
 const THEMES={pine:'Pine forest',cranberry:'Cranberry',frost:'Frosty morning',ginger:'Gingerbread'};
 
 const FONTS={festive:['Christmas lettering',"'Mountains of Christmas'",1,700],elegant:['Elegant serif',"'Playfair Display'",.8,700],classic:['Classic serif',"'DM Serif Display'",.84,400],bold:['Bold modern',"Montserrat",.68,800],rounded:['Friendly rounded',"Nunito",.76,800],tall:['Tall poster',"Oswald",.86,600],script:['Retro script',"Lobster",.86,400]};
@@ -429,7 +438,7 @@ function qSlide(ri,qi,showAns,tag=''){
   const clip=q.audio?PLAY:(r.type==='music'?'<p class="note">No clip added yet</p>':'');
   const pts=+q.points===1?'':` · ${fmt(+q.points)} points`;
   const body=`<div class="card">${q.hideText?`<p class="kick">Round ${ri+1}${pts}${tag}</p><h2 class="qn">Question ${qi+1}</h2>`:`<p class="kick">Round ${ri+1} · Question ${qi+1}${pts}${tag}</p><p class="qtext ${q.text.length>110?'long':''}">${q.text?esc(q.text):'<span class="ph">Type your question</span>'}</p>`}</div>${img?`<img class="qimg" src="${img}" alt="">`:''}${clip}${showAns?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:''}`;
-  return frame(r.theme,body,img?'hasimg':'',bgOf(r.bg,r.shade,r.box),false);
+  return frame(r.theme,body,img?`hasimg ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:'',bgOf(r.bg,r.shade,r.box),false);
 }
 function standings(ri){
   const rows=S.teams.map(t=>({t,tot:totalTo(t,ri),rd:ri>=0?sc(S.rounds[ri],t):0})).sort((a,b)=>b.tot-a.tot);
@@ -476,6 +485,7 @@ function renderBuild(){
       <label>Type<select data-r="${ri}" data-rf="type"><option value="standard"${r.type==='standard'?' selected':''}>Standard</option><option value="music"${r.type==='music'?' selected':''}>Music</option></select></label>
       <label>Colour<select data-r="${ri}" data-rf="theme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${r.theme===k?' selected':''}>${v}</option>`).join('')}</select></label>
       <label>Answers<select data-r="${ri}" data-rf="reveal"><option value="each"${r.reveal==='each'?' selected':''}>After each</option><option value="end"${r.reveal==='end'?' selected':''}>End of round</option></select></label>
+      <label>Pictures<select data-r="${ri}" data-rf="pstyle">${Object.entries(PSTYLES).map(([k,v])=>`<option value="${k}"${(r.pstyle||'white')===k?' selected':''}>${v}</option>`).join('')}</select></label>
     </div>
     ${bgRow(r.bg,r.shade,r.box,`data-r="${ri}"`,'Background picture for this round')}
     <ol>${r.questions.map((q,qi)=>`<li><button class="qb ${ri===sel.r&&qi===sel.q?'on':''}" data-act="sel" data-r="${ri}" data-q="${qi}">${qLabel(q,qi)}</button></li>`).join('')}</ol>
