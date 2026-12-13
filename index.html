@@ -191,6 +191,7 @@ td.tot{font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
 .na{font-size:26px;line-height:1.25;font-weight:700;margin:0;color:#f3c34b}
 .nl{font-size:12px;font-weight:500;color:var(--mut);margin:0}
 .pm{margin:0;color:var(--mut)}
+.pnote{margin:0;font-size:17px;line-height:1.45;white-space:pre-line;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut);margin-inline-start:6px;vertical-align:middle}
 .prow{display:flex;gap:8px;align-items:center}
 .prow span{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -445,6 +446,7 @@ function renderEditor(){
     <label class="chk wide"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question number (and picture). You'll still see the question in presenter view.</small></span></label>
     <label>Answer<input data-f="answer" value="${esc(q.answer)}"></label>
     <label>Points<input type="number" min="0" step="0.5" data-f="points" value="${q.points}"></label>
+    <label class="wide">Presenter notes<textarea data-f="notes" rows="2" placeholder="Only you see these, on your laptop in presenter view. For example: also accept 'Rudi'.">${esc(q.notes||'')}</textarea></label>
     <div class="media"><b>Question picture (shown in the middle, under the question)</b>
       <span class="file">${q.image?'Change picture':'Add a picture'}<input type="file" accept="image/*" data-up="image"></span>
       ${q.image?'<button data-act="rmimg">Remove picture</button>':''}</div>
@@ -511,6 +513,7 @@ function notesHTML(s){
       <p class="pq">${esc(q.text)||'<span class="pm">No question written</span>'}</p>
       <p class="nl">Answer${revealed||s.ans?' (showing on TV)':''}</p><p class="na">${esc(q.answer)||'No answer written'}</p>
       ${q.audio?`<div class="prow"><button data-act="play" style="width:auto;padding:0 18px">Play / pause clip</button><span class="pm">${q.start?'from '+q.start+'s':''}${q.dur?' for '+q.dur+'s':''}</span></div>`:''}
+      ${q.notes?`<p class="nl">Your notes</p><p class="pnote">${esc(q.notes)}</p>`:''}
       <p class="nl">${fmt(+q.points)} point${+q.points===1?'':'s'}</p>`}
     case 'mark':return `<p class="nl">Round ${s.ri+1} · ${esc(r.name)} · the TV shows a holding slide, not the scores</p><p class="pq">Enter the scores</p>${S.teams.map(t=>`<div class="prow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button></div>`).join('')}`;
     case 'board':return `<p class="nl">Leaderboard after round ${s.ri+1}</p><ol class="plist">${standings(s.ri).map(x=>`<li>${esc(x.t.name)}: ${fmt(x.tot)} (+${fmt(x.rd)})</li>`).join('')}</ol>`;
@@ -703,7 +706,7 @@ document.addEventListener('input',e=>{
   if(el.id==='hcolor'){S.hcolor=el.value;save();applyFont();showSign(prevSign||{k:'round'});return}
   if(d.w){(S.words??={})[d.w]=el.value;save();showSign(WD[d.w][2]);return}
   if(d.f==='show'){curQ().hideText=!el.checked;save();refreshPreview();return}
-  if(d.f){const q=curQ();q[d.f]=['points','start','dur'].includes(d.f)?Math.max(0,+el.value||0):el.value;save();if(d.f!=='start'&&d.f!=='dur')refreshPreview();return}
+  if(d.f){const q=curQ();q[d.f]=['points','start','dur'].includes(d.f)?Math.max(0,+el.value||0):el.value;save();if(!['start','dur','notes'].includes(d.f))refreshPreview();return}
   if('shade' in d){if(d.t)S.titleShade=+el.value;else{S.rounds[+d.r].shade=+el.value}save();refreshPreview();return}
   if(d.rf==='name'){S.rounds[+d.r].name=el.value;save();return}
   if(d.team){S.teams.find(t=>t.id===d.team).name=el.value;save();return}
