@@ -138,10 +138,10 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .t-frost h1,.t-frost h2{color:var(--red);text-shadow:none}
 .kick{margin:0;font-size:2.3cqw;font-weight:800;opacity:.85}
 .sub{margin:0;font-size:2.6cqw;font-weight:700;opacity:.9}
-.qtext{margin:0;font-size:4.4cqw;font-weight:800;line-height:1.2;white-space:pre-line;text-wrap:balance}
-.qtext.long{font-size:3.3cqw}
+.qtext{margin:0;font-size:calc(4.4cqw*var(--qk,1));font-weight:var(--qw,800);font-family:var(--qf,Nunito),system-ui,sans-serif;line-height:1.2;white-space:pre-line;text-wrap:balance}
+.qtext.long{font-size:calc(3.3cqw*var(--qk,1))}
 .ph{opacity:.45}
-.ans{margin:0;font-size:3.8cqw;font-weight:800;background:var(--gold);color:#3a2300;padding:.8cqw 3cqw;border-radius:2cqw;animation:pop .35s ease-out}
+.ans{margin:0;font-size:calc(3.8cqw*var(--qk,1));font-weight:var(--qw,800);font-family:var(--qf,Nunito),system-ui,sans-serif;background:var(--gold);color:#3a2300;padding:.8cqw 3cqw;border-radius:2cqw;animation:pop .35s ease-out}
 .t-frost .ans{background:var(--red);color:#fff}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 .note{margin:0;font-size:2cqw;opacity:.7}
@@ -184,7 +184,7 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .slide.pic .bar i{background:linear-gradient(90deg,#fff,var(--gold))}
 .slide.pic .ans{background:var(--gold);color:#3a2300}
 .hasimg .in{height:50cqw;grid-template-rows:auto minmax(0,1fr);gap:1.2cqw;align-content:stretch}
-.hasimg .qtext{font-size:3.4cqw}.hasimg .qtext.long{font-size:2.7cqw}
+.hasimg .qtext{font-size:calc(3.4cqw*var(--qk,1))}.hasimg .qtext.long{font-size:calc(2.7cqw*var(--qk,1))}
 .qimg{box-sizing:border-box;display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;align-self:center;justify-self:center;border-radius:.5cqw;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.5)}
 .ps-white .qimg{padding:.7cqw;background:#fff}
 .ps-gold .qimg{padding:.7cqw;background:linear-gradient(135deg,#f8d77a,#d9a531 45%,#f6cf63 70%,#b8861f)}
@@ -195,7 +195,7 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .ps-panel.ps-light .qimg{background:rgba(255,255,255,.86)}
 .ps-none .qimg{border-radius:0;box-shadow:none;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.45))}
 .hasimg .play{width:6cqw;height:6cqw}.hasimg .play svg{width:2.8cqw;height:2.8cqw}
-.hasimg .ans{font-size:3cqw}
+.hasimg .ans{font-size:calc(3cqw*var(--qk,1))}
 .bgrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bgrow{gap:10px}
 .thumb{flex:none;width:80px;height:45px;border-radius:6px;background:var(--soft) center/cover;border:1px solid var(--line)}
@@ -243,6 +243,9 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .hcset .slide h1,.hcset .slide h2{color:var(--hc)!important}
 #spreview .slide button,#spreview .slide input,.tb .slide,.tb .slide *{pointer-events:none}
 .thumbs.q2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.qs .kick{font-family:var(--qf,Nunito),system-ui,sans-serif;font-size:calc(2.3cqw*var(--qk,1))}
+.qcset .slide.qs .qtext,.qcset .slide.qs .kick{color:var(--qc)!important}
+.qsample{font:var(--qw,800) calc(24px*var(--qs,1))/1.25 var(--qf,Nunito),system-ui,sans-serif;margin:0;color:var(--ink,inherit)}
 .hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 .hrow label{flex:1 1 120px}
 input[type=color]{padding:4px;height:40px;cursor:pointer}
@@ -321,6 +324,11 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
         <p class="fsample" aria-hidden="true">Round 1 · The answers</p>
         <div id="hstyle" style="display:grid;gap:14px"></div>
       </section>
+      <section class="panel d-red"><h2>Question slides</h2>
+        <label>Question font<select id="qfont"></select></label>
+        <p class="qsample" aria-hidden="true">Which reindeer has a red nose?</p>
+        <div id="qstyle" style="display:grid;gap:14px"></div>
+      </section>
       <section class="panel d-green"><h2>Wording</h2><div id="hwords" style="display:grid;gap:14px"></div></section>
     </div>
     <div class="spv">
@@ -383,7 +391,13 @@ const PSTYLES={white:'White frame',gold:'Gold frame',double:'Gold double line',c
 const THEMES={pine:'Pine forest',cranberry:'Cranberry',frost:'Frosty morning',ginger:'Gingerbread'};
 
 const FONTS={festive:['Christmas lettering',"'Mountains of Christmas'",1,700],elegant:['Elegant serif',"'Playfair Display'",.8,700],classic:['Classic serif',"'DM Serif Display'",.84,400],bold:['Bold modern',"Montserrat",.68,800],rounded:['Friendly rounded',"Nunito",.76,800],tall:['Tall poster',"Oswald",.86,600],script:['Retro script',"Lobster",.86,400]};
-function applyFont(){const f=FONTS[S.font]||FONTS.festive,de=document.documentElement,st=de.style;st.setProperty('--hf',f[1]);st.setProperty('--hs',f[2]);st.setProperty('--hw',f[3]);
+const QFONTS={rounded:['Friendly rounded (original)','Nunito',1,800],clean:['Clean modern','Inter',.97,700],bold:['Bold modern','Montserrat',.89,800],elegant:['Elegant serif',"'Playfair Display'",1.05,700],classic:['Classic serif',"'DM Serif Display'",1.1,400],tall:['Tall poster','Oswald',1.13,600],script:['Retro script','Lobster',1.13,400],festive:['Christmas lettering',"'Mountains of Christmas'",1.25,700]};
+const QSIZES=[['small','Smaller',.85],['normal','Normal',1],['large','Larger',1.15],['xl','Largest',1.3]];
+const SAMPLEQ={text:'Which reindeer has a red nose?',answer:'Rudolph',points:1};
+function applyQFont(){const f=QFONTS[S.qfont]||QFONTS.rounded,de=document.documentElement,st=de.style,z=(QSIZES.find(x=>x[0]===S.qsize)||QSIZES[1])[2];
+  st.setProperty('--qf',f[1]);st.setProperty('--qs',f[2]);st.setProperty('--qw',f[3]);st.setProperty('--qk',f[2]*z);
+  if(S.qcolor)st.setProperty('--qc',S.qcolor);else st.removeProperty('--qc');de.classList.toggle('qcset',!!S.qcolor)}
+function applyFont(){applyQFont();const f=FONTS[S.font]||FONTS.festive,de=document.documentElement,st=de.style;st.setProperty('--hf',f[1]);st.setProperty('--hs',f[2]);st.setProperty('--hw',f[3]);
   if(S.hcolor)st.setProperty('--hc',S.hcolor);else st.removeProperty('--hc');de.classList.toggle('hcset',!!S.hcolor);st.setProperty('--hz',{small:.8,large:1.2}[S.hsize]||1)}
 const WD={
   welcome:['Welcome slide, line above the title',()=>'Welcome to','title'],
@@ -437,13 +451,13 @@ const bgOf=(id,shade,box)=>id?{id,shade,box}:null;
 const frame=(theme,inner,cls='',bg=null,wrap=true)=>{const u=bg&&media.get(bg.id),bx=!u||bg.box==='none'?'':bg.box==='light'?'bl':'bd';return `<div class="slide t-${theme} ${cls} ${u?'pic':''} ${bx}"${u?` style="--bg:url('${u}');--sh:${(bg.shade??45)/100}"`:''}><div class="in">${wrap?`<div class="card">${inner}</div>`:inner}</div></div>`};
 const PLAY=`<button class="play" data-act="play" aria-label="Play or pause the clip"><svg class="pl" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button>`;
 
-function qSlide(ri,qi,showAns,tag=''){
-  const r=S.rounds[ri],q=r.questions[qi];
+function qSlide(ri,qi,showAns,tag='',qo=null){
+  const r=S.rounds[ri],q=qo||r.questions[qi];
   const pic=(showAns&&q.ansImage)||q.image,img=pic&&media.get(pic);
   const clip=q.audio?PLAY:(r.type==='music'?'<p class="note">No clip added yet</p>':'');
   const pts=+q.points===1?'':` · ${fmt(+q.points)} points`;
   const body=`<div class="card">${q.hideText?`<p class="kick">Round ${ri+1}${pts}${tag}</p><h2 class="qn">Question ${qi+1}</h2>`:`<p class="kick">Round ${ri+1} · Question ${qi+1}${pts}${tag}</p><p class="qtext ${q.text.length>110?'long':''}">${q.text?esc(q.text):'<span class="ph">Type your question</span>'}</p>`}</div>${img?`<img class="qimg" src="${img}" alt="">`:''}${clip}${showAns?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:''}`;
-  return frame(r.theme,body,img?`hasimg ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:'',bgOf(r.bg,r.shade,r.box),false);
+  return frame(r.theme,body,'qs'+(img?` hasimg ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:''),bgOf(r.bg,r.shade,r.box),false);
 }
 function standings(ri){
   const rows=S.teams.map(t=>({t,tot:totalTo(t,ri),rd:ri>=0?sc(S.rounds[ri],t):0})).sort((a,b)=>b.tot-a.tot);
@@ -460,7 +474,7 @@ function slideHTML(s,rev){
     case 'title':return frame('pine',`<p class="kick">${w('welcome')}</p><h1>${esc(S.title)}</h1><p class="sub">${pl(S.rounds.length,'round')} · ${pl(S.teams.length,'team')} · grab a pen</p>`,'big',TB);
     case 'round':return frame(r.theme,`<p class="kick">Round ${s.ri+1} of ${S.rounds.length}</p><h1>${esc(r.name)}</h1><p class="sub">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · listen carefully':''}</p>`,'big',RB);
     case 'answers':return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h1>${w('answers')}</h1><p class="sub">${w('answersSub')}</p>`,'big',RB);
-    case 'q':return qSlide(s.ri,s.qi,s.ans||rev,s.ans?' · answer':'');
+    case 'q':return qSlide(s.ri,s.qi,s.ans||rev,s.ans?' · answer':'',s.qo);
     case 'mark':if(s.tv||mode==='aud'||mode==='pres')return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h1>${w('markTv')}</h1><p class="sub">${w('markTvSub')}</p>`,'big',RB);
       return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h2>${w('mark')}</h2><div class="mark">${S.teams.map(t=>`<div class="mrow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" inputmode="decimal" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button></div>`).join('')}</div>`,'',RB);
     case 'board':return frame(r.theme,`<p class="kick">${s.ri===last?'Before the big reveal':'Scores after round '+(s.ri+1)}</p><h2>${w('board')}</h2>${boardHTML(standings(s.ri),true)}`,'',RB);
@@ -482,6 +496,9 @@ function renderBuild(){
   $('#hstyle').innerHTML=`<div class="hrow"><label>Colour<input type="color" id="hcolor" value="${S.hcolor||'#f3c34b'}"></label><label>Size<select id="hsize">${[['small','Small'],['normal','Normal'],['large','Large']].map(([v,l])=>`<option value="${v}"${(S.hsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     ${S.hcolor?'<button data-act="hcreset">Go back to the original colours</button>':'<p class="hint2">Headings are gold, or red on light panels, until you pick a colour.</p>'}`;
   $('#hwords').innerHTML=Object.entries(WD).map(([k,v])=>`<label>${v[0]}<input data-w="${k}" value="${esc(S.words?.[k]||'')}" placeholder="${esc(v[1]())}"></label>`).join('')+'<p class="hint2">Leave a box empty to use the wording shown in grey. Click into a box to preview its slide.</p>';
+  $('#qfont').innerHTML=Object.entries(QFONTS).map(([k,f])=>`<option value="${k}"${(S.qfont||'rounded')===k?' selected':''}>${f[0]}</option>`).join('');
+  $('#qstyle').innerHTML=`<div class="hrow"><label>Text colour<input type="color" id="qcolor" value="${S.qcolor||'#ffffff'}"></label><label>Text size<select id="qsize">${QSIZES.map(([v,l])=>`<option value="${v}"${(S.qsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    ${S.qcolor?'<button data-act="qcreset">Go back to the original colours</button>':'<p class="hint2">Question text is white, or dark on light panels, until you pick a colour. The font and size also apply to the answer.</p>'}`;
   $('#hfont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${(S.font||'festive')===k?' selected':''}>${f[0]}</option>`).join('');
   $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background picture');
   $('#rounds').innerHTML=S.rounds.map((r,ri)=>`<section class="rnd th-${r.theme} ${ri===sel.r?'on':''}">
@@ -543,12 +560,13 @@ function renderEditor(){
     <button data-act="dup">Duplicate</button><button class="del" data-act="delq">Delete question</button>
   </div>`;
 }
-const SIGNS={title:['Welcome',{k:'title'}],round:['Round intro',{k:'round'}],answers:['Answers',{k:'answers'}],mark:['Scoring (one screen)',{k:'mark'}],marktv:['TV holding slide',{k:'mark',tv:true}],board:['Leaderboard',{k:'board'}],drum:['Winner, before reveal',{k:'final'}],final:['Winner',{k:'final'},true]};
+const SIGNS={title:['Welcome',{k:'title'}],round:['Round intro',{k:'round'}],q:['Question',{k:'q'}],qa:['Answer',{k:'q',ans:true}],answers:['Answers',{k:'answers'}],mark:['Scoring (one screen)',{k:'mark'}],marktv:['TV holding slide',{k:'mark',tv:true}],board:['Leaderboard',{k:'board'}],drum:['Winner, before reveal',{k:'final'}],final:['Winner',{k:'final'},true]};
 let sign='title',sRound=0;
 function renderSign(){
   if(!$('#spreview'))return;
   sRound=Math.min(sRound,S.rounds.length-1);
-  const one=k=>{const [,o,rev]=SIGNS[k];return slideHTML({...o,ri:sRound},!!rev)};
+  const qsR=S.rounds[sRound].questions,fi=qsR.findIndex(q=>q.text.trim());
+  const one=k=>{const [,o,rev]=SIGNS[k];return slideHTML({...o,ri:sRound,qi:Math.max(fi,0),qo:fi<0?SAMPLEQ:null},!!rev)};
   // only touch what changed: redrawing a slide makes the browser re-decode its pictures, which is slow with big photos
   const put=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h;return true}return false};
   const opts=S.rounds.map((r,i)=>`<option value="${i}">Round ${i+1}: ${esc(r.name)}</option>`).join(''),sr=$('#sround');
@@ -784,6 +802,7 @@ document.addEventListener('click',e=>{
     case 'rup':case 'rdown':{const rs=S.rounds,to=R+(b.dataset.act==='rup'?-1:1);if(to<0||to>=rs.length)break;[rs[R],rs[to]]=[rs[to],rs[R]];if(sel.r===R)sel.r=to;else if(sel.r===to)sel.r=R;save();renderBuild();$$('#rounds .rnd')[to]?.scrollIntoView({block:'nearest',behavior:'smooth'});break}
     case 'delr':if(S.rounds.length<2)break;confirmClick(b,()=>{const gone=S.rounds.splice(R,1)[0];delete S.scores[gone.id];if(sel.r>R||sel.r>=S.rounds.length)sel.r=Math.max(0,sel.r-1);if(sel.r===R||sel.r>=S.rounds.length)sel={r:Math.min(R,S.rounds.length-1),q:0};sel.q=Math.min(sel.q,S.rounds[sel.r].questions.length-1);save();renderBuild();toast(`Deleted ${gone.name||'the round'}`)});break;
     case 'sign':showSign(b.dataset.k);break;
+    case 'qcreset':S.qcolor=null;save();applyFont();renderBuild();showSign('q');break;
     case 'hcreset':S.hcolor=null;save();renderBuild();showSign();break;
     case 'rmbg':if(b.dataset.t)S.titleBg=null;else S.rounds[R].bg=null;save();renderBuild();break;
     case 'pv':prevAns=b.dataset.v==='1';$('#pview').innerHTML=pviewHTML();break;
@@ -802,6 +821,7 @@ document.addEventListener('input',e=>{
   const el=e.target,d=el.dataset;
   if(el.id==='qtitle'){S.title=el.value;save();$('#qname').textContent=S.title?'· '+S.title:'';renderSign();return}
   if(el.id==='hcolor'){S.hcolor=el.value;save();applyFont();showSign();return}
+  if(el.id==='qcolor'){S.qcolor=el.value;save();applyFont();showSign('q');return}
   if(d.w){(S.words??={})[d.w]=el.value;save();showSign(WD[d.w][2]);return}
   if(d.f==='show'){curQ().hideText=!el.checked;save();refreshPreview();return}
   if(d.f){const q=curQ();q[d.f]=['points','start','dur'].includes(d.f)?Math.max(0,+el.value||0):el.value;save();if(!['start','dur','notes'].includes(d.f))refreshPreview();return}
@@ -815,6 +835,7 @@ document.addEventListener('focusin',e=>{
   const el=e.target;if(mode!=='build')return;
   if(el.dataset?.w)showSign(WD[el.dataset.w][2]);
   else if(el.id==='hcolor'||el.id==='hsize')showSign();
+  else if(['qfont','qcolor','qsize'].includes(el.id)&&!['q','qa'].includes(sign))showSign('q');
 });
 document.addEventListener('change',e=>{
   const el=e.target,d=el.dataset;
@@ -824,8 +845,11 @@ document.addEventListener('change',e=>{
   if('bgup' in d&&el.files[0]){const f=el.files[0],id=uid();putMedia(id,f).then(()=>{if(d.t){S.titleBg=id;toast('Shown on the welcome and winner slides')}else{S.rounds[+d.r].bg=id;sel={r:+d.r,q:0}}save();renderBuild()});return}
   if(el.id==='importer'){importQuiz(el.files[0]);el.value='';return}
   if(el.id==='hfont'){S.font=el.value;save();applyFont();return}
+  if(el.id==='qfont'){S.qfont=el.value;save();applyFont();showSign('q');return}
+  if(el.id==='qsize'){S.qsize=el.value;save();applyFont();showSign('q');return}
   if(el.id==='hsize'){S.hsize=el.value;save();applyFont();showSign();return}
   if(el.id==='hcolor'){if(!$('[data-act=hcreset]'))renderBuild();return}
+  if(el.id==='qcolor'){if(!$('[data-act=qcreset]'))renderBuild();return}
   if(el.id==='sround'){sRound=+el.value;renderSign();return}
   if(el.id==='jump'||el.id==='pjump'){go(+el.value);el.blur()}
   if(el.id==='qtitle')renderBuild();
