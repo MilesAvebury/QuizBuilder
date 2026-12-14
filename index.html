@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas quiz night</title>
-<meta name="claude:search" content="A Christmas pub-quiz app for hosting a quiz night with teams. The host writes questions for five rounds, with an optional presenter view that shows notes on the laptop while the slides play on a TV, including a music round with audio clips, adds their own background picture for each round and a picture for each question, then presents them as full-screen slides with falling snow. Scores are entered after each round and a leaderboard is shown, ending with a winner reveal. Similar to a quiz slideshow or quiz-master scoreboard.">
+<meta name="claude:search" content="A Christmas pub-quiz app for hosting a quiz night with teams. The host writes questions for as many rounds as they like, with an optional presenter view that shows notes on the laptop while the slides play on a TV, including a music round with audio clips, adds their own background picture for each round and a picture for each question, then presents them as full-screen slides with falling snow. Scores are entered after each round and a leaderboard is shown, ending with a winner reveal. Similar to a quiz slideshow or quiz-master scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Lobster&family=Montserrat:wght@800&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800&family=Oswald:wght@600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -68,6 +68,8 @@ h2,h3{margin:0}
 .rname{font-weight:650;font-size:17px}
 .ropts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .ropts label{font-size:13px}.ropts select{font-size:15px;padding:8px 10px}
+.racts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.racts button{font-size:13px;padding:6px 10px}.racts button:disabled{opacity:.4;cursor:default}
+.addr{padding:14px;font-size:16px;font-weight:600}
 .rnd ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .qb{width:100%;text-align:start;background:transparent;font-weight:400;border:0;box-shadow:none;min-height:42px;padding:8px 12px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qb:hover{background:var(--soft)!important}
@@ -394,9 +396,10 @@ const WD={
 const w=k=>esc((S.words?.[k]||'').trim()||WD[k][1]());
 const Q=(text,answer)=>({id:uid(),text,answer,points:1,image:null,audio:null,start:0,dur:0});
 const team=name=>({id:uid(),name});
+const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const newRound=i=>({id:uid(),name:'Round '+(i+1),type:'standard',theme:Object.keys(THEMES)[i%4],reveal:'each',questions:[Q('','')]});
 function blank(){
-  return {title:'Christmas Quiz',teams:['Team 1','Team 2'].map(team),scores:{},
-    rounds:[1,2,3,4,5].map(i=>({id:uid(),name:i===4?'The music round':'Round '+i,type:i===4?'music':'standard',theme:Object.keys(THEMES)[(i-1)%4],reveal:'each',questions:[Q('','')]}))};
+  return {title:'Christmas Quiz',teams:['Team 1','Team 2'].map(team),scores:{},rounds:[newRound(0)]};
 }
 
 let S=null;
@@ -452,7 +455,7 @@ function boardHTML(rows,showRd){
 function slideHTML(s,rev){
   const r=S.rounds[s.ri],last=S.rounds.length-1,RB=r&&bgOf(r.bg,r.shade,r.box),TB=bgOf(S.titleBg,S.titleShade,S.titleBox);
   switch(s.k){
-    case 'title':return frame('pine',`<p class="kick">${w('welcome')}</p><h1>${esc(S.title)}</h1><p class="sub">${S.rounds.length} rounds · ${S.teams.length} teams · grab a pen</p>`,'big',TB);
+    case 'title':return frame('pine',`<p class="kick">${w('welcome')}</p><h1>${esc(S.title)}</h1><p class="sub">${pl(S.rounds.length,'round')} · ${pl(S.teams.length,'team')} · grab a pen</p>`,'big',TB);
     case 'round':return frame(r.theme,`<p class="kick">Round ${s.ri+1} of ${S.rounds.length}</p><h1>${esc(r.name)}</h1><p class="sub">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · listen carefully':''}</p>`,'big',RB);
     case 'answers':return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h1>${w('answers')}</h1><p class="sub">${w('answersSub')}</p>`,'big',RB);
     case 'q':return qSlide(s.ri,s.qi,s.ans||rev,s.ans?' · answer':'');
@@ -462,7 +465,7 @@ function slideHTML(s,rev){
     case 'final':{
       const rows=standings(last),win=rows.filter(x=>x.rank===1).map(x=>esc(x.t.name));
       return rev?frame('cranberry',`<p class="kick">${w('champs')}</p><h1>${win.join(' & ')||'Nobody yet'}</h1>${boardHTML(rows,false)}`,'',TB):
-        frame('cranberry',`<p class="kick">After ${S.rounds.length} rounds</p><h1>${w('drum')}</h1>`,'big',TB);
+        frame('cranberry',`<p class="kick">After ${pl(S.rounds.length,'round')}</p><h1>${w('drum')}</h1>`,'big',TB);
     }
   }
   return '';
@@ -473,7 +476,7 @@ function renderBuild(){
   applyFont();
   $('#qname').textContent=S.title?'· '+S.title:'';
   $('#qtitle').value=S.title;
-  $('#rcount').textContent=`${S.rounds.length} rounds · ${S.rounds.reduce((a,r)=>a+r.questions.length,0)} questions`;
+  $('#rcount').textContent=`${pl(S.rounds.length,'round')} · ${pl(S.rounds.reduce((a,r)=>a+r.questions.length,0),'question')}`;
   $('#hstyle').innerHTML=`<div class="hrow"><label>Colour<input type="color" id="hcolor" value="${S.hcolor||'#f3c34b'}"></label><label>Size<select id="hsize">${[['small','Small'],['normal','Normal'],['large','Large']].map(([v,l])=>`<option value="${v}"${(S.hsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     ${S.hcolor?'<button data-act="hcreset">Go back to the original colours</button>':'<p class="hint2">Headings are gold, or red on light panels, until you pick a colour.</p>'}`;
   $('#hwords').innerHTML=Object.entries(WD).map(([k,v])=>`<label>${v[0]}<input data-w="${k}" value="${esc(S.words?.[k]||'')}" placeholder="${esc(v[1]())}"></label>`).join('')+'<p class="hint2">Leave a box empty to use the wording shown in grey. Click into a box to preview its slide.</p>';
@@ -490,7 +493,8 @@ function renderBuild(){
     ${bgRow(r.bg,r.shade,r.box,`data-r="${ri}"`,'Background picture for this round')}
     <ol>${r.questions.map((q,qi)=>`<li><button class="qb ${ri===sel.r&&qi===sel.q?'on':''}" data-act="sel" data-r="${ri}" data-q="${qi}">${qLabel(q,qi)}</button></li>`).join('')}</ol>
     <button class="add" data-act="addq" data-r="${ri}">Add question</button>
-  </section>`).join('');
+    <div class="racts"><button data-act="rup" data-r="${ri}"${ri?'':' disabled'}>Move up</button><button data-act="rdown" data-r="${ri}"${ri<S.rounds.length-1?'':' disabled'}>Move down</button><button class="del" data-act="delr" data-r="${ri}"${S.rounds.length>1?'':' disabled title="A quiz needs at least one round"'}>Delete round</button></div>
+  </section>`).join('')+`<button class="add addr" data-act="addr">Add a round</button>`;
   renderEditor();
   if(!$('#settings').hidden)renderSign();
 }
@@ -603,7 +607,7 @@ function notesHTML(s){
     case 'final':{const rows=standings(S.rounds.length-1);return `<p class="nl">Final result</p><p class="pq">${revealed?'Winner shown on TV':'Press Next to reveal the winner'}</p><ol class="plist">${rows.map(x=>`<li>${esc(x.t.name)}: ${fmt(x.tot)}</li>`).join('')}</ol>`}
     case 'round':return `<p class="nl">Round intro</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · music round':''}</p>`;
     case 'answers':return `<p class="nl">Answers coming up</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">Teams swap sheets now.</p>`;
-    default:return `<p class="nl">Welcome slide</p><p class="pq">${esc(S.title)}</p><p class="pm">${S.teams.length} teams · ${S.rounds.length} rounds</p>`;
+    default:return `<p class="nl">Welcome slide</p><p class="pq">${esc(S.title)}</p><p class="pm">${pl(S.teams.length,'team')} · ${pl(S.rounds.length,'round')}</p>`;
   }
 }
 function renderShow(){
@@ -769,6 +773,9 @@ document.addEventListener('click',e=>{
     case 'up':case 'down':{const to=sel.q+(b.dataset.act==='up'?-1:1);if(to<0||to>=qs.length)break;[qs[sel.q],qs[to]]=[qs[to],qs[sel.q]];sel.q=to;save();renderBuild();break}
     case 'dup':qs.splice(sel.q+1,0,{...qs[sel.q],id:uid()});sel.q++;save();renderBuild();break;
     case 'delq':confirmClick(b,()=>{qs.splice(sel.q,1);sel.q=Math.min(sel.q,qs.length-1);save();renderBuild()});break;
+    case 'addr':S.rounds.push(newRound(S.rounds.length));sel={r:S.rounds.length-1,q:0};save();renderBuild();$$('#rounds .rnd').pop()?.scrollIntoView({block:'nearest',behavior:'smooth'});$$('#rounds .rname').pop()?.select();toast(`Round ${S.rounds.length} added`);break;
+    case 'rup':case 'rdown':{const rs=S.rounds,to=R+(b.dataset.act==='rup'?-1:1);if(to<0||to>=rs.length)break;[rs[R],rs[to]]=[rs[to],rs[R]];if(sel.r===R)sel.r=to;else if(sel.r===to)sel.r=R;save();renderBuild();$$('#rounds .rnd')[to]?.scrollIntoView({block:'nearest',behavior:'smooth'});break}
+    case 'delr':if(S.rounds.length<2)break;confirmClick(b,()=>{const gone=S.rounds.splice(R,1)[0];delete S.scores[gone.id];if(sel.r>R||sel.r>=S.rounds.length)sel.r=Math.max(0,sel.r-1);if(sel.r===R||sel.r>=S.rounds.length)sel={r:Math.min(R,S.rounds.length-1),q:0};sel.q=Math.min(sel.q,S.rounds[sel.r].questions.length-1);save();renderBuild();toast(`Deleted ${gone.name||'the round'}`)});break;
     case 'sign':showSign(b.dataset.k);break;
     case 'hcreset':S.hcolor=null;save();renderBuild();showSign();break;
     case 'rmbg':if(b.dataset.t)S.titleBg=null;else S.rounds[R].bg=null;save();renderBuild();break;

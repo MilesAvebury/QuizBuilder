@@ -1,6 +1,6 @@
 # Christmas quiz
 
-A quiz-night app that runs in the browser. Build five rounds of questions (including a music round), present them as full-screen Christmas slides, and keep each team's score as you go.
+A quiz-night app that runs in the browser. Build as many rounds of questions as you like (music rounds included), present them as full-screen Christmas slides, and keep each team's score as you go.
 
 ## Using it
 
