@@ -249,7 +249,7 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
 .hint2{margin:0;font-size:14px;color:var(--mut)}
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .tb{display:grid;gap:6px;padding:6px;border-radius:10px;border:2px solid transparent;background:var(--card);box-shadow:var(--shadow);min-height:0;text-align:start;font-size:13px;color:var(--mut)}
-.tb .slide{border-radius:6px;pointer-events:none}
+.tb .slide{border-radius:6px;pointer-events:none}.tbs{min-width:0}
 .tb:hover{border-color:var(--bline)}
 .tb.on{border-color:var(--acc);color:var(--ink);font-weight:600}
 .spvh{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
@@ -549,10 +549,15 @@ function renderSign(){
   if(!$('#spreview'))return;
   sRound=Math.min(sRound,S.rounds.length-1);
   const one=k=>{const [,o,rev]=SIGNS[k];return slideHTML({...o,ri:sRound},!!rev)};
-  $('#sround').innerHTML=S.rounds.map((r,i)=>`<option value="${i}"${i===sRound?' selected':''}>Round ${i+1}: ${esc(r.name)}</option>`).join('');
-  $('#spreview').innerHTML=one(sign);
-  $('#sthumbs').innerHTML=Object.entries(SIGNS).map(([k,v])=>`<div class="tb ${k===sign?'on':''}" role="button" tabindex="0" data-act="sign" data-k="${k}">${one(k)}<span>${v[0]}</span></div>`).join('');
-  growBars();
+  // only touch what changed: redrawing a slide makes the browser re-decode its pictures, which is slow with big photos
+  const put=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h;return true}return false};
+  const opts=S.rounds.map((r,i)=>`<option value="${i}">Round ${i+1}: ${esc(r.name)}</option>`).join(''),sr=$('#sround');
+  put(sr,opts);sr.value=sRound;
+  let grew=put($('#spreview'),one(sign));
+  const th=$('#sthumbs'),keys=Object.keys(SIGNS);
+  if(th.children.length!==keys.length)th.innerHTML=keys.map(k=>`<div class="tb" role="button" tabindex="0" data-act="sign" data-k="${k}"><div class="tbs"></div><span>${SIGNS[k][0]}</span></div>`).join('');
+  [...th.children].forEach(t=>{const k=t.dataset.k;t.classList.toggle('on',k===sign);if(put(t.firstElementChild,one(k)))grew=true});
+  if(grew)growBars();
 }
 function toEditor(){
   const ed=$('#editor'),t=ed.getBoundingClientRect().top;
