@@ -157,10 +157,10 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .mrow button{min-height:0;width:4.6cqw;height:4.6cqw;padding:0;border-radius:50%;font-size:3cqw;line-height:1;background:rgba(255,255,255,.9);color:#3a2300}
 .mrow input{width:8cqw;min-height:0;padding:.4cqw;font-size:3cqw;font-weight:800;text-align:center;border-radius:1cqw;border:0;background:#fff;color:#3a2300}
 .board{display:grid;gap:.9cqw;width:76cqw;max-width:100%}
-.brow{display:grid;grid-template-columns:4cqw minmax(0,15cqw) minmax(0,1fr) 7cqw 6cqw;align-items:center;gap:1.2cqw;font-size:2.5cqw;font-weight:800}
+.brow{display:grid;grid-template-columns:4cqw minmax(0,24cqw) minmax(0,1fr) 7cqw 6cqw;align-items:center;gap:1.2cqw;font-size:2.5cqw;font-weight:800}
 .brow b{width:4cqw;height:4cqw;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .brow.first b{background:var(--gold);color:#3a2300}
-.brow .nm{text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .nm{text-align:start;display:flex;align-items:center;min-width:0}.brow .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .bar{height:3cqw;border-radius:1.5cqw;background:rgba(255,255,255,.14);overflow:hidden}
 .t-frost .bar{background:rgba(13,74,53,.1)}
 .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#fff,var(--gold));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
@@ -209,6 +209,7 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 #pres button:hover{background:var(--btnh)}
 #pres button.pri{background:var(--acc);border-color:var(--acc);color:#111;font-weight:600}
 #pres button:disabled{opacity:.35;cursor:default}
+#pres .prow .jk.on{background:#f3c34b;border-color:#f3c34b;color:#3a2300;font-weight:700}#pres .prow .jk.used:disabled{opacity:.6}
 .pbar,.pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
 .pctl{border-bottom:0;border-top:1px solid var(--line);justify-content:center}
 .pctl button{min-height:52px;padding:0 26px;font-size:16px}
@@ -278,6 +279,33 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
 .keys{font-size:13px;color:var(--mut);margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:100;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast[hidden]{display:none}
+.undobar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:101;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:10px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.undobar[hidden]{display:none}
+.undobar button{min-height:36px;background:var(--acc2,#f3c34b);border:0;color:#1a1300;font-weight:700}
+.chkq{position:relative;font-weight:600}
+.chkq b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-inline-start:8px;padding:0 6px;border-radius:11px;background:#c8102e;color:#fff;font-size:12px}
+.chkq.ok b{background:#2f9e6e}
+#checkdlg{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(680px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#checkdlg::backdrop{background:rgba(0,0,0,.55)}
+.dlg{display:grid;gap:16px;padding:24px 26px;max-height:82vh}
+.dlg h2{margin:0;font-size:22px}
+#chklist{overflow:auto;display:grid;gap:14px;min-height:0}
+#chklist h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
+#chklist h3 i{width:10px;height:10px;border-radius:50%;background:#c8102e}#chklist h3.lk i{background:#e0a020}
+#chklist ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#chklist li button{width:100%;text-align:start;min-height:40px;font-weight:500;display:flex;justify-content:space-between;gap:12px;align-items:center}
+#chklist li button span{color:var(--mut);font-size:13px;flex:none}
+.allok{margin:0;font-size:17px;color:#2f9e6e;font-weight:600}
+.dlgacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.dlgacts .go{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1a0a0c);font-weight:650}
+.mark.jk1{grid-template-columns:1fr;width:62cqw}.mark.jk2{grid-template-columns:1fr 1fr;width:94cqw}
+.mrow .jk{width:auto;border-radius:1cqw;padding:0 1.1cqw;font-size:1.6cqw;font-weight:800;background:rgba(255,255,255,.25);color:inherit;white-space:nowrap}
+.mrow .jk.on{background:var(--gold);color:#3a2300}.mrow .jk.used{opacity:.55;font-size:1.3cqw}
+.prow .jk{width:auto;padding:0 10px;font-size:14px;white-space:nowrap}.prow .jk.on{background:var(--gold,#f3c34b);border-color:var(--gold,#f3c34b);color:#3a2300;font-weight:700}.prow .jk.used{opacity:.6}
+.brow em.jk{font-style:normal;font-size:1.5cqw;background:var(--gold);color:#3a2300;border-radius:.8cqw;padding:.1cqw .7cqw;margin-inline-start:.8cqw;vertical-align:middle}
+#scoretab td.x2 input{border-color:var(--gold,#f3c34b);box-shadow:0 0 0 2px color-mix(in srgb,#f3c34b 45%,transparent)}
+#scoretab td.x2::after{content:'×2';font-size:11px;font-weight:700;color:#b8861f;margin-inline-start:4px}
+#scoretab select{min-height:36px;padding:4px 8px;font-size:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -290,6 +318,7 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
     <button data-tab="teams">Teams and scores</button>
   </nav>
   <div class="acts">
+    <button class="chkq" data-act="check" title="Look for missing answers, clips and other problems">Check quiz<b id="chkn"></b></button>
     <button class="sec" data-act="presenter" title="Notes on your laptop, slides on the TV">Presenter view</button>
     <button class="go" data-act="present">Present</button>
   </div>
@@ -317,6 +346,7 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
           <button data-act="blank">Start a new quiz</button>
         </div>
         <p class="hint2">Your quiz saves itself in this browser as you work. Save a quiz file now and then as a backup.</p>
+        <label class="chk"><input type="checkbox" id="jokers"><span>Use jokers<small>Each team plays one joker to score double on a round of their choice. Set them on the scoring slide while presenting, or on the Teams and scores tab.</small></span></label>
       </section>
       <section class="panel d-gold"><h2>Welcome and winner slides</h2><div id="titlebg"></div></section>
       <section class="panel d-blue"><h2>Headings</h2>
@@ -378,6 +408,8 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="undobar" id="undobar" role="status" hidden></div>
+<dialog id="checkdlg" aria-labelledby="chktitle"><div class="dlg"><h2 id="chktitle">Quiz check</h2><div id="chklist"></div><div class="dlgacts" id="chkacts"></div></div></dialog>
 
 <script>
 {
@@ -423,7 +455,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.rounds))S=blank();
 S.scores=S.scores||{};
 let saveT;
-const save=()=>{if(AUD)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)};
+const save=()=>{if(AUD)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}updCheck()},250)};
 let sel={r:0,q:0},prevAns=false,mode='build';
 const AUD=location.hash==='#audience';
 addEventListener('pagehide',()=>{if(AUD)return;clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
@@ -444,7 +476,15 @@ async function loadMedia(){
 /* scores */
 const sc=(r,t)=>+(S.scores[r.id]?.[t.id]||0);
 const setSc=(rid,tid,v)=>{(S.scores[rid]??={})[tid]=Math.max(0,+v||0);save()};
-const totalTo=(t,ri)=>S.rounds.slice(0,ri+1).reduce((a,r)=>a+sc(r,t),0);
+const mult=(r,t)=>S.jokers&&S.joker?.[t.id]===r.id?2:1;
+const eff=(r,t)=>sc(r,t)*mult(r,t);
+const totalTo=(t,ri)=>S.rounds.slice(0,ri+1).reduce((a,r)=>a+eff(r,t),0);
+function jkBtn(t,ri){
+  const r=S.rounds[ri],cur=S.joker?.[t.id],on=cur===r.id,other=cur&&!on?S.rounds.findIndex(x=>x.id===cur):-1;
+  if(other>=0)return `<button class="jk used" disabled>Joker used in R${other+1}</button>`;
+  return `<button class="jk${on?' on':''}" data-act="joker" data-t="${t.id}" data-r="${ri}" aria-pressed="${on}" title="Double this team's score for this round">${on?'Joker ×2':'Joker'}</button>`;
+}
+const jokersIn=ri=>S.jokers?S.teams.filter(t=>S.joker?.[t.id]===S.rounds[ri].id):[];
 
 /* slide pieces */
 const bgOf=(id,shade,box)=>id?{id,shade,box}:null;
@@ -460,23 +500,23 @@ function qSlide(ri,qi,showAns,tag='',qo=null){
   return frame(r.theme,body,'qs'+(img?` hasimg ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:''),bgOf(r.bg,r.shade,r.box),false);
 }
 function standings(ri){
-  const rows=S.teams.map(t=>({t,tot:totalTo(t,ri),rd:ri>=0?sc(S.rounds[ri],t):0})).sort((a,b)=>b.tot-a.tot);
+  const rows=S.teams.map(t=>({t,tot:totalTo(t,ri),rd:ri>=0?eff(S.rounds[ri],t):0,jk:ri>=0&&mult(S.rounds[ri],t)===2})).sort((a,b)=>b.tot-a.tot);
   rows.forEach((x,i)=>x.rank=i&&x.tot===rows[i-1].tot?rows[i-1].rank:i+1);
   return rows;
 }
 function boardHTML(rows,showRd){
   const max=Math.max(1,...rows.map(x=>x.tot));
-  return `<div class="board">${rows.map(x=>`<div class="brow ${x.rank===1?'first':''}"><b>${x.rank}</b><span class="nm">${esc(x.t.name)}</span><span class="bar"><i data-w="${x.tot/max*100}"></i></span><span class="tot">${fmt(x.tot)}</span><span class="rd">${showRd?'+'+fmt(x.rd):''}</span></div>`).join('')}</div>`;
+  return `<div class="board">${rows.map(x=>`<div class="brow ${x.rank===1?'first':''}"><b>${x.rank}</b><span class="nm"><span class="nmt">${esc(x.t.name)}</span>${showRd&&x.jk?'<em class="jk">Joker</em>':''}</span><span class="bar"><i data-w="${x.tot/max*100}"></i></span><span class="tot">${fmt(x.tot)}</span><span class="rd">${showRd?'+'+fmt(x.rd):''}</span></div>`).join('')}</div>`;
 }
 function slideHTML(s,rev){
   const r=S.rounds[s.ri],last=S.rounds.length-1,RB=r&&bgOf(r.bg,r.shade,r.box),TB=bgOf(S.titleBg,S.titleShade,S.titleBox);
   switch(s.k){
     case 'title':return frame('pine',`<p class="kick">${w('welcome')}</p><h1>${esc(S.title)}</h1><p class="sub">${pl(S.rounds.length,'round')} · ${pl(S.teams.length,'team')} · grab a pen</p>`,'big',TB);
-    case 'round':return frame(r.theme,`<p class="kick">Round ${s.ri+1} of ${S.rounds.length}</p><h1>${esc(r.name)}</h1><p class="sub">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · listen carefully':''}</p>`,'big',RB);
+    case 'round':return frame(r.theme,`<p class="kick">Round ${s.ri+1} of ${S.rounds.length}</p><h1>${esc(r.name)}</h1><p class="sub">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · listen carefully':''}</p>${jokersIn(s.ri).length?`<p class="sub">Joker played by ${jokersIn(s.ri).map(t=>esc(t.name)).join(' & ')}</p>`:''}`,'big',RB);
     case 'answers':return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h1>${w('answers')}</h1><p class="sub">${w('answersSub')}</p>`,'big',RB);
     case 'q':return qSlide(s.ri,s.qi,s.ans||rev,s.ans?' · answer':'',s.qo);
     case 'mark':if(s.tv||mode==='aud'||mode==='pres')return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h1>${w('markTv')}</h1><p class="sub">${w('markTvSub')}</p>`,'big',RB);
-      return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h2>${w('mark')}</h2><div class="mark">${S.teams.map(t=>`<div class="mrow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" inputmode="decimal" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button></div>`).join('')}</div>`,'',RB);
+      return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h2>${w('mark')}</h2><div class="mark${S.jokers?(S.teams.length>4?' jk2':' jk1'):''}">${S.teams.map(t=>`<div class="mrow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" inputmode="decimal" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button>${S.jokers?jkBtn(t,s.ri):''}</div>`).join('')}</div>`,'',RB);
     case 'board':return frame(r.theme,`<p class="kick">${s.ri===last?'Before the big reveal':'Scores after round '+(s.ri+1)}</p><h2>${w('board')}</h2>${boardHTML(standings(s.ri),true)}`,'',RB);
     case 'final':{
       const rows=standings(last),win=rows.filter(x=>x.rank===1).map(x=>esc(x.t.name));
@@ -491,7 +531,7 @@ function slideHTML(s,rev){
 function renderBuild(){
   applyFont();
   $('#qname').textContent=S.title?'· '+S.title:'';
-  $('#qtitle').value=S.title;
+  $('#qtitle').value=S.title;$('#jokers').checked=!!S.jokers;
   $('#rcount').textContent=`${pl(S.rounds.length,'round')} · ${pl(S.rounds.reduce((a,r)=>a+r.questions.length,0),'question')}`;
   $('#hstyle').innerHTML=`<div class="hrow"><label>Colour<input type="color" id="hcolor" value="${S.hcolor||'#f3c34b'}"></label><label>Size<select id="hsize">${[['small','Small'],['normal','Normal'],['large','Large']].map(([v,l])=>`<option value="${v}"${(S.hsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     ${S.hcolor?'<button data-act="hcreset">Go back to the original colours</button>':'<p class="hint2">Headings are gold, or red on light panels, until you pick a colour.</p>'}`;
@@ -594,7 +634,7 @@ function refreshPreview(){
 /* teams view */
 function renderTeams(){
   $('#teamlist').innerHTML=S.teams.map((t,i)=>`<li><input data-team="${t.id}" value="${esc(t.name)}" aria-label="Team ${i+1} name"><button data-act="rmteam" data-t="${t.id}">Remove</button></li>`).join('');
-  $('#scoretab').innerHTML=`<thead><tr><th>Team</th>${S.rounds.map((r,i)=>`<th title="${esc(r.name)}">R${i+1}</th>`).join('')}<th>Total</th></tr></thead><tbody>${S.teams.map(t=>`<tr><td>${esc(t.name)}</td>${S.rounds.map(r=>`<td><input type="number" min="0" step="0.5" data-sr="${r.id}" data-st="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} ${esc(r.name)}"></td>`).join('')}<td class="tot" data-tt="${t.id}">${fmt(totalTo(t,S.rounds.length-1))}</td></tr>`).join('')}</tbody>`;
+  $('#scoretab').innerHTML=`<thead><tr><th>Team</th>${S.rounds.map((r,i)=>`<th title="${esc(r.name)}">R${i+1}</th>`).join('')}${S.jokers?'<th>Joker</th>':''}<th>Total</th></tr></thead><tbody>${S.teams.map(t=>`<tr><td>${esc(t.name)}</td>${S.rounds.map(r=>`<td${mult(r,t)===2?' class="x2"':''}><input type="number" min="0" step="0.5" data-sr="${r.id}" data-st="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} ${esc(r.name)}"></td>`).join('')}${S.jokers?`<td><select data-jk="${t.id}" aria-label="${esc(t.name)} joker"><option value="">Not played</option>${S.rounds.map((r,i)=>`<option value="${r.id}"${S.joker?.[t.id]===r.id?' selected':''}>Round ${i+1}</option>`).join('')}</select></td>`:''}<td class="tot" data-tt="${t.id}">${fmt(totalTo(t,S.rounds.length-1))}</td></tr>`).join('')}</tbody>`;
 }
 function setTab(t){
   $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
@@ -627,10 +667,10 @@ function notesHTML(s){
       ${q.audio?`<div class="prow"><button data-act="play" style="width:auto;padding:0 18px">Play / pause clip</button><span class="pm">${q.start?'from '+q.start+'s':''}${q.dur?' for '+q.dur+'s':''}</span></div>`:''}
       ${q.notes?`<p class="nl">Your notes</p><p class="pnote">${esc(q.notes)}</p>`:''}
       <p class="nl">${fmt(+q.points)} point${+q.points===1?'':'s'}</p>`}
-    case 'mark':return `<p class="nl">Round ${s.ri+1} · ${esc(r.name)} · the TV shows a holding slide, not the scores</p><p class="pq">Enter the scores</p>${S.teams.map(t=>`<div class="prow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button></div>`).join('')}`;
-    case 'board':return `<p class="nl">Leaderboard after round ${s.ri+1}</p><ol class="plist">${standings(s.ri).map(x=>`<li>${esc(x.t.name)}: ${fmt(x.tot)} (+${fmt(x.rd)})</li>`).join('')}</ol>`;
+    case 'mark':return `<p class="nl">Round ${s.ri+1} · ${esc(r.name)} · the TV shows a holding slide, not the scores</p><p class="pq">Enter the scores</p>${S.teams.map(t=>`<div class="prow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button>${S.jokers?jkBtn(t,s.ri):''}</div>`).join('')}${S.jokers?'<p class="pm">A joker doubles the score you enter.</p>':''}`;
+    case 'board':return `<p class="nl">Leaderboard after round ${s.ri+1}</p><ol class="plist">${standings(s.ri).map(x=>`<li>${esc(x.t.name)}: ${fmt(x.tot)} (+${fmt(x.rd)}${x.jk?', joker':''})</li>`).join('')}</ol>`;
     case 'final':{const rows=standings(S.rounds.length-1);return `<p class="nl">Final result</p><p class="pq">${revealed?'Winner shown on TV':'Press Next to reveal the winner'}</p><ol class="plist">${rows.map(x=>`<li>${esc(x.t.name)}: ${fmt(x.tot)}</li>`).join('')}</ol>`}
-    case 'round':return `<p class="nl">Round intro</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · music round':''}</p>`;
+    case 'round':return `<p class="nl">Round intro</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · music round':''}</p>${S.jokers?`<p class="nl">Jokers on this round (the TV shows who played one)</p>${S.teams.map(t=>`<div class="prow"><span>${esc(t.name)}</span>${jkBtn(t,s.ri)}</div>`).join('')}`:''}`;
     case 'answers':return `<p class="nl">Answers coming up</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">Teams swap sheets now.</p>`;
     default:return `<p class="nl">Welcome slide</p><p class="pq">${esc(S.title)}</p><p class="pm">${pl(S.teams.length,'team')} · ${pl(S.rounds.length,'round')}</p>`;
   }
@@ -684,7 +724,7 @@ function sendInit(){
     aud.postMessage({t:'init',S:JSON.parse(JSON.stringify(S)),media:Object.fromEntries(m)},'*');sync();
   });
 }
-function sync(){if(mode==='pres'&&aud&&!aud.closed)aud.postMessage({t:'state',pos,rev:revealed,scores:S.scores,aplay:!player.paused},'*')}
+function sync(){if(mode==='pres'&&aud&&!aud.closed)aud.postMessage({t:'state',pos,rev:revealed,scores:S.scores,joker:S.joker||{},aplay:!player.paused},'*')}
 addEventListener('message',e=>{
   const d=e.data||{};
   if(mode==='pres'&&e.source===aud){if(d.t==='ready')sendInit();else if(d.t==='key')key(d.k)}
@@ -697,9 +737,9 @@ function audMsg(d){
     deck=buildDeck();lastKey='';applyFont();
   }
   if(d.t==='state'&&deck.length){
-    S.scores=d.scores;document.body.classList.toggle('aplay',!!d.aplay);
+    S.scores=d.scores;S.joker=d.joker||{};document.body.classList.toggle('aplay',!!d.aplay);
     const k=d.pos+'|'+d.rev,s=deck[d.pos];
-    if(k!==lastKey||s.k==='mark'||s.k==='board'){if(k===lastKey&&s.k==='board')return;pos=d.pos;revealed=d.rev;lastKey=k;renderShow()}
+    if(k!==lastKey||s.k==='mark'||s.k==='board'||s.k==='round'){if(k===lastKey&&s.k==='board')return;pos=d.pos;revealed=d.rev;lastKey=k;renderShow()}
   }
 }
 function exitShow(){
@@ -748,6 +788,59 @@ function confetti(){if(still)return;const C=['#f3c34b','#d62839','#ffffff','#2fa
 
 /* helpers */
 let toastT;
+let mediaReady=false,chkItems=[],chkThen=null,undoS=null,undoT=0;
+function checkQuiz(){
+  const fix=[],look=[];
+  S.rounds.forEach((r,ri)=>{
+    const rn=`Round ${ri+1}${r.name.trim()&&r.name.trim()!=='Round '+(ri+1)?` (${esc(r.name.trim())})`:''}`;
+    if(!r.questions.length)fix.push({t:`${rn} has no questions`,r:ri});
+    r.questions.forEach((q,qi)=>{const at=`${rn}, question ${qi+1}`,g={r:ri,q:qi};
+      if(!q.text.trim())fix.push({t:`${at}: no question written`,...g});
+      if(!String(q.answer??'').trim())fix.push({t:`${at}: no answer written`,...g});
+      if(r.type==='music'&&!q.audio)fix.push({t:`${at}: no sound clip, and this is a music round`,...g});
+      if(mediaReady)[['image','picture'],['ansImage','answer picture'],['audio','sound clip']].forEach(([f,n])=>{if(q[f]&&!media.has(q[f]))fix.push({t:`${at}: the ${n} has gone missing. Add it again`,...g})});
+      if(!(+q.points>0))look.push({t:`${at} is worth 0 points`,...g});
+    });
+    if(!r.bg)look.push({t:`${rn} has no background picture`,r:ri});
+    else if(mediaReady&&!media.has(r.bg))fix.push({t:`${rn}: the background picture has gone missing. Add it again`,r:ri});
+  });
+  const nm=S.teams.map(t=>t.name.trim().toLowerCase()),named=nm.filter(Boolean);
+  if(!S.teams.length)fix.push({t:'There are no teams',tab:'teams'});
+  else if(S.teams.length===1)look.push({t:'There is only one team',tab:'teams'});
+  if(named.length<nm.length)fix.push({t:'A team has no name',tab:'teams'});
+  if(new Set(named).size<named.length)fix.push({t:'Two teams have the same name',tab:'teams'});
+  if(S.teams.some(t=>/^team \d+$/i.test(t.name.trim())))look.push({t:'Some teams still have their starting names (Team 1, Team 2…)',tab:'teams'});
+  const old=Object.values(S.scores||{}).some(o=>Object.values(o||{}).some(v=>+v>0))||(S.jokers&&Object.keys(S.joker||{}).length);
+  if(old)look.push({t:`Scores${S.jokers?' or jokers':''} from an earlier run are saved. Reset them if this is a fresh start`,tab:'teams'});
+  return {fix,look};
+}
+function updCheck(){const b=$('#chkn');if(!b||AUD)return;const n=checkQuiz().fix.length;b.textContent=n||'✓';b.parentElement.classList.toggle('ok',!n);b.parentElement.title=n?`${pl(n,'thing')} to fix before you present`:'Nothing to fix'}
+function openCheck(then=null){
+  const {fix,look}=checkQuiz();chkItems=[...fix,...look];chkThen=then;
+  const where=x=>x.tab==='teams'?'Teams tab':x.q!=null?'Open question':'Open round';
+  const list=(arr,off,cls,title)=>arr.length?`<section><h3 class="${cls}"><i></i>${title} (${arr.length})</h3><ul>${arr.map((x,i)=>`<li><button data-act="chkgo" data-i="${off+i}">${x.t}<span>${where(x)} →</span></button></li>`).join('')}</ul></section>`:'';
+  $('#chklist').innerHTML=(fix.length||look.length)?list(fix,0,'fx','Needs fixing')+list(look,fix.length,'lk','Worth a look'):'<p class="allok">✓ Everything looks ready.</p>';
+  $('#chktitle').textContent=then&&fix.length?'Before you start…':'Quiz check';
+  $('#chkacts').innerHTML=then?`<button data-act="chkclose">Go back and fix</button><button class="go" data-act="chkrun">${then==='present'?'Present anyway':'Open presenter view anyway'}</button>`:'<button data-act="chkclose">Close</button>';
+  const d=$('#checkdlg');if(!d.open)d.showModal();
+}
+function goCheck(i){
+  const x=chkItems[i];$('#checkdlg').close();if(!x)return;
+  if(x.tab){setTab(x.tab);return}
+  setTab('build');sel={r:x.r,q:x.q??0};renderBuild();
+  if(x.q!=null)toEditor();else $$('#rounds .rnd')[x.r]?.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function gate(m){hideUndo();const {fix}=checkQuiz();if(fix.length)openCheck(m);else m==='present'?startShow():startPres()}
+function snap(msg){
+  undoS={s:JSON.stringify(S),sel:{...sel}};
+  const u=$('#undobar');u.innerHTML=`<span>${esc(msg)}</span><button data-act="undo">Undo</button>`;u.hidden=false;$('#toast').hidden=true;
+  clearTimeout(undoT);undoT=setTimeout(hideUndo,10000);
+}
+function hideUndo(){clearTimeout(undoT);$('#undobar').hidden=true}
+function doUndo(){
+  if(!undoS)return;S=JSON.parse(undoS.s);sel=undoS.sel;undoS=null;hideUndo();save();applyFont();
+  if(!$('#teams').hidden)renderTeams();else renderBuild();toast('Undone');
+}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
 function confirmClick(b,fn){
   if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.label;fn();return}
@@ -784,8 +877,14 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const R=+b.dataset.r,Qi=+b.dataset.q,r=S.rounds[sel.r],qs=r?.questions;
   switch(b.dataset.act){
-    case 'present':startShow();break;
-    case 'presenter':startPres();break;
+    case 'present':gate('present');break;
+    case 'presenter':gate('presenter');break;
+    case 'check':openCheck();break;
+    case 'chkgo':goCheck(+b.dataset.i);break;
+    case 'chkclose':$('#checkdlg').close();break;
+    case 'chkrun':{const m=chkThen;$('#checkdlg').close();m==='present'?startShow():startPres();break}
+    case 'undo':doUndo();break;
+    case 'joker':{const tid=b.dataset.t,rid=S.rounds[R].id;S.joker??={};if(S.joker[tid]===rid)delete S.joker[tid];else S.joker[tid]=rid;save();if(mode==='show'||mode==='pres'){renderShow();presNext()}else renderTeams();break}
     case 'opentv':openTV();break;
     case 'exit':exitShow();break;
     case 'next':next();break;
@@ -797,28 +896,29 @@ document.addEventListener('click',e=>{
     case 'addq':S.rounds[R].questions.push(Q(S.rounds[R].type==='music'?'Name the song and the artist':'',''));sel={r:R,q:S.rounds[R].questions.length-1};save();renderBuild();toEditor();$('#editor textarea')?.focus({preventScroll:true});break;
     case 'up':case 'down':{const to=sel.q+(b.dataset.act==='up'?-1:1);if(to<0||to>=qs.length)break;[qs[sel.q],qs[to]]=[qs[to],qs[sel.q]];sel.q=to;save();renderBuild();break}
     case 'dup':qs.splice(sel.q+1,0,{...qs[sel.q],id:uid()});sel.q++;save();renderBuild();break;
-    case 'delq':confirmClick(b,()=>{qs.splice(sel.q,1);sel.q=Math.min(sel.q,qs.length-1);save();renderBuild()});break;
+    case 'delq':confirmClick(b,()=>{snap(`Question ${sel.q+1} deleted`);qs.splice(sel.q,1);sel.q=Math.min(sel.q,qs.length-1);save();renderBuild()});break;
     case 'addr':S.rounds.push(newRound(S.rounds.length));sel={r:S.rounds.length-1,q:0};save();renderBuild();$$('#rounds .rnd').pop()?.scrollIntoView({block:'nearest',behavior:'smooth'});$$('#rounds .rname').pop()?.select();toast(`Round ${S.rounds.length} added`);break;
     case 'rup':case 'rdown':{const rs=S.rounds,to=R+(b.dataset.act==='rup'?-1:1);if(to<0||to>=rs.length)break;[rs[R],rs[to]]=[rs[to],rs[R]];if(sel.r===R)sel.r=to;else if(sel.r===to)sel.r=R;save();renderBuild();$$('#rounds .rnd')[to]?.scrollIntoView({block:'nearest',behavior:'smooth'});break}
-    case 'delr':if(S.rounds.length<2)break;confirmClick(b,()=>{const gone=S.rounds.splice(R,1)[0];delete S.scores[gone.id];if(sel.r>R||sel.r>=S.rounds.length)sel.r=Math.max(0,sel.r-1);if(sel.r===R||sel.r>=S.rounds.length)sel={r:Math.min(R,S.rounds.length-1),q:0};sel.q=Math.min(sel.q,S.rounds[sel.r].questions.length-1);save();renderBuild();toast(`Deleted ${gone.name||'the round'}`)});break;
+    case 'delr':if(S.rounds.length<2)break;confirmClick(b,()=>{snap(`${S.rounds[R].name.trim()||'Round '+(R+1)} deleted`);const gone=S.rounds.splice(R,1)[0];delete S.scores[gone.id];if(sel.r>R||sel.r>=S.rounds.length)sel.r=Math.max(0,sel.r-1);if(sel.r===R||sel.r>=S.rounds.length)sel={r:Math.min(R,S.rounds.length-1),q:0};sel.q=Math.min(sel.q,S.rounds[sel.r].questions.length-1);save();renderBuild()});break;
     case 'sign':showSign(b.dataset.k);break;
     case 'qcreset':S.qcolor=null;save();applyFont();renderBuild();showSign('q');break;
     case 'hcreset':S.hcolor=null;save();renderBuild();showSign();break;
-    case 'rmbg':if(b.dataset.t)S.titleBg=null;else S.rounds[R].bg=null;save();renderBuild();break;
+    case 'rmbg':snap('Background picture removed');if(b.dataset.t)S.titleBg=null;else S.rounds[R].bg=null;save();renderBuild();break;
     case 'pv':prevAns=b.dataset.v==='1';$('#pview').innerHTML=pviewHTML();break;
-    case 'rmans':curQ().ansImage=null;save();renderBuild();break;
-    case 'rmimg':curQ().image=null;save();renderBuild();break;
-    case 'rmaudio':stopAudio();curQ().audio=null;save();renderBuild();break;
+    case 'rmans':snap('Answer picture removed');curQ().ansImage=null;save();renderBuild();break;
+    case 'rmimg':snap('Picture removed');curQ().image=null;save();renderBuild();break;
+    case 'rmaudio':stopAudio();snap('Sound clip removed');curQ().audio=null;save();renderBuild();break;
     case 'addteam':S.teams.push(team('Team '+(S.teams.length+1)));save();renderTeams();$$('#teamlist input').pop()?.select();break;
-    case 'rmteam':confirmClick(b,()=>{S.teams=S.teams.filter(t=>t.id!==b.dataset.t);save();renderTeams()});break;
-    case 'resetscores':confirmClick(b,()=>{S.scores={};save();renderTeams();toast('Scores cleared')});break;
+    case 'rmteam':confirmClick(b,()=>{snap(`${S.teams.find(t=>t.id===b.dataset.t)?.name||'Team'} removed`);S.teams=S.teams.filter(t=>t.id!==b.dataset.t);save();renderTeams()});break;
+    case 'resetscores':confirmClick(b,()=>{snap(S.jokers?'Scores and jokers cleared':'Scores cleared');S.scores={};S.joker={};save();renderTeams()});break;
     case 'export':exportQuiz();break;
-    case 'blank':confirmClick(b,()=>{S=blank();sel={r:0,q:0};save();renderBuild();toast('Blank quiz ready')});break;
+    case 'blank':confirmClick(b,()=>{snap('New blank quiz started');S=blank();sel={r:0,q:0};save();applyFont();renderBuild()});break;
     case 'inc':case 'dec':{const s=deck[pos],rr=S.rounds[s.ri],t=S.teams.find(x=>x.id===b.dataset.t);setSc(rr.id,t.id,sc(rr,t)+(b.dataset.act==='inc'?1:-1));$$(`[data-ms="${t.id}"]`).forEach(i=>i.value=sc(rr,t));presNext();sync();break}
   }
 });
 document.addEventListener('input',e=>{
   const el=e.target,d=el.dataset;
+  if(el.id==='jokers'){S.jokers=el.checked;save();renderSign();return}
   if(el.id==='qtitle'){S.title=el.value;save();$('#qname').textContent=S.title?'· '+S.title:'';renderSign();return}
   if(el.id==='hcolor'){S.hcolor=el.value;save();applyFont();showSign();return}
   if(el.id==='qcolor'){S.qcolor=el.value;save();applyFont();showSign('q');return}
@@ -839,6 +939,7 @@ document.addEventListener('focusin',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target,d=el.dataset;
+  if(d.jk){S.joker??={};if(el.value)S.joker[d.jk]=el.value;else delete S.joker[d.jk];save();renderTeams();return}
   if(el.tagName==='SELECT'&&d.rf){S.rounds[+d.r][d.rf]=el.value;sel={r:+d.r,q:Math.min(Math.max(sel.r===+d.r?sel.q:0,0),S.rounds[+d.r].questions.length-1)};save();renderBuild();return}
   if('box' in d){if(d.t)S.titleBox=el.value;else S.rounds[+d.r].box=el.value;save();refreshPreview();return}
   if(d.up){upload(d.up,el.files[0]);return}
@@ -880,7 +981,8 @@ if(AUD){
   startSnow();window.opener?window.opener.postMessage({t:'ready'},'*'):($('#stage').innerHTML='<div class="audwait">Open presenter view from the quiz builder to use this window.</div>');
 }else{
   renderBuild();
-  loadMedia().then(()=>{if(!$('#build').hidden)renderEditor()});
+  updCheck();
+  loadMedia().then(()=>{mediaReady=true;updCheck();if(!$('#build').hidden)renderEditor()});
 }
 }
 </script>
