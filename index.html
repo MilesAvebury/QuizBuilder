@@ -184,6 +184,10 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .slide.pic .bar i{background:linear-gradient(90deg,#fff,var(--gold))}
 .slide.pic .ans{background:var(--gold);color:#3a2300}
 .hasimg .in{height:50cqw;grid-template-rows:auto minmax(0,1fr);gap:1.2cqw;align-content:stretch}
+.beside .in{width:90%;height:48cqw;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto;gap:3.5cqw;align-items:center}
+.beside .qimg{grid-column:2;height:min(46cqw,calc(50cqw / var(--ar,1)));max-height:none;width:auto;max-width:none}
+.beside .sidetext{display:grid;gap:1.4cqw;justify-items:center;align-content:center;min-width:0}
+.beside .qtext{font-size:calc(3.6cqw*var(--qk,1))}.beside .qtext.long{font-size:calc(2.9cqw*var(--qk,1))}
 .hasimg .qtext{font-size:calc(3.4cqw*var(--qk,1))}.hasimg .qtext.long{font-size:calc(2.7cqw*var(--qk,1))}
 .qimg{box-sizing:border-box;display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;align-self:center;justify-self:center;border-radius:.5cqw;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.5)}
 .ps-white .qimg{padding:.7cqw;background:#fff}
@@ -442,6 +446,14 @@ async function pictureHue(blob){
     return {h:Math.round(hs[best]/bins[best]),s:+(ss[best]/bins[best]).toFixed(2)};
   }catch(e){return null}
 }
+async function fillRatios(){
+  let changed=false;S.ar??={};
+  for(const r of S.rounds)for(const q of r.questions)for(const id of [q.image,q.ansImage]){
+    if(!id||S.ar[id]||!blobs.has(id))continue;
+    try{const bm=await createImageBitmap(blobs.get(id));S.ar[id]=+(bm.width/bm.height).toFixed(3);bm.close?.();changed=true}catch(e){}
+  }
+  if(changed){save();if(mode==='build')renderEditor();renderSign()}
+}
 async function fillAccents(){
   let changed=false;
   for(const r of S.rounds){if(!r.bg){if(r.acc){r.acc=null;changed=true}continue}
@@ -528,10 +540,14 @@ const PLAY=`<button class="play" data-act="play" aria-label="Play or pause the c
 function qSlide(ri,qi,showAns,tag='',qo=null){
   const r=S.rounds[ri],q=qo||r.questions[qi];
   const pic=(showAns&&q.ansImage)||q.image,img=pic&&media.get(pic);
+  const ar=pic&&S.ar?.[pic],lay=q.layout||'auto',side=!!img&&(lay==='side'||(lay==='auto'&&!!ar&&ar<.85));
   const clip=q.audio?PLAY:(r.type==='music'?'<p class="note">No clip added yet</p>':'');
-  const pts=+q.points===1?'':` · ${fmt(+q.points)} points`;
-  const qnc=qnColour(r),body=`<div class="card${qnc?' qnc':''}"${qnc?` style="--qnc:${qnc}"`:''}>${q.hideText?`<p class="kick">Round ${ri+1}${pts}${tag}</p><h2 class="qn">Question ${qi+1}</h2>`:`<p class="kick">Round ${ri+1} · Question ${qi+1}${pts}${tag}</p><p class="qtext ${q.text.length>110?'long':''}">${q.text?esc(q.text):'<span class="ph">Type your question</span>'}</p>`}</div>${img?`<img class="qimg" src="${img}" alt="">`:''}${clip}${showAns?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:''}`;
-  return frame(r.theme,body,'qs'+(img?` hasimg ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:''),bgOf(r.bg,r.shade,r.box),false);
+  const pts=+q.points===1?'':` · ${fmt(+q.points)} points`,title=(q.title||'').trim();
+  const qnc=qnColour(r);
+  const card=`<div class="card${qnc?' qnc':''}"${qnc?` style="--qnc:${qnc}"`:''}>${q.hideText?`<p class="kick">Round ${ri+1}${title?` · Question ${qi+1}`:''}${pts}${tag}</p><h2 class="qn">${title?esc(title):`Question ${qi+1}`}</h2>`:`<p class="kick">Round ${ri+1} · Question ${qi+1}${pts}${tag}</p><p class="qtext ${q.text.length>110?'long':''}">${q.text?esc(q.text):'<span class="ph">Type your question</span>'}</p>`}</div>`;
+  const pict=img?`<img class="qimg" src="${img}" alt=""${side&&ar?` style="--ar:${ar}"`:''}>`:'',ans=showAns?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:'';
+  const body=side?`<div class="sidetext">${card}${clip}${ans}</div>${pict}`:`${card}${pict}${clip}${ans}`;
+  return frame(r.theme,body,'qs'+(img?` hasimg${side?' beside':''} ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:''),bgOf(r.bg,r.shade,r.box),false);
 }
 function standings(ri){
   const rows=S.teams.map(t=>({t,tot:totalTo(t,ri),rd:ri>=0?eff(S.rounds[ri],t):0,jk:ri>=0&&mult(S.rounds[ri],t)===2})).sort((a,b)=>b.tot-a.tot);
@@ -612,18 +628,20 @@ function renderEditor(){
   $('#editor').innerHTML=`<div class="colhead"><h2>Question ${sel.q+1}</h2><span>Round ${sel.r+1}: ${esc(r.name)}</span></div>
   <section class="card2 d-red"><h3>Question and answer</h3>
     <label>Question<textarea data-f="text" rows="3" placeholder="${music?'Name the song and the artist':'Type your question'}">${esc(q.text)}</textarea></label>
-    <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question number (and picture). You'll still see the question in presenter view.</small></span></label>
+    <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just a title (and picture). You'll still see the question in presenter view.</small></span></label>
+    ${q.hideText?`<label>Slide title, shown instead of the question<input data-f="title" value="${esc(q.title||'')}" placeholder="Question ${sel.q+1}" maxlength="80"></label>`:''}
     <div class="two"><label>Answer<input data-f="answer" value="${esc(q.answer)}"></label>
     <label>Points<input type="number" min="0" step="0.5" data-f="points" value="${q.points}"></label></div>
     <label>Presenter notes<textarea data-f="notes" rows="3" placeholder="Only you see these, on your laptop in presenter view. For example: also accept 'Rudi'.">${esc(q.notes||'')}</textarea></label>
   </section>
   <section class="card2 d-blue"><h3>Pictures</h3>
-    <div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Question picture, shown in the middle under the question</b>
+    <div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Question picture, shown under the question, or beside it if it's tall</b>
       <span class="file">${q.image?'Change picture':'Add a picture'}<input type="file" accept="image/*" data-up="image"></span>
       ${q.image?'<button data-act="rmimg">Remove picture</button>':''}</div>
     <div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Answer picture (optional), replaces the question picture when the answer is shown</b>
       <span class="file">${q.ansImage?'Change answer picture':'Add an answer picture'}<input type="file" accept="image/*" data-up="ansImage"></span>
       ${q.ansImage?'<button data-act="rmans">Remove answer picture</button>':''}</div>
+    ${q.image||q.ansImage?`<label>Picture layout<select data-f="layout">${[['auto','Automatic: beside the question for tall pictures'],['below','Below the question'],['side','Beside the question']].map(([v,l])=>`<option value="${v}"${(q.layout||'auto')===v?' selected':''}>${l}</option>`).join('')}</select></label>`:''}
   </section>
   <section class="card2 d-gold"><h3>${music?'Music clip':'Sound clip (optional)'}</h3>
     <div class="mrow2"><span class="file">${q.audio?'Change clip':'Add an audio file'}<input type="file" accept="audio/*" data-up="audio"></span>
@@ -898,7 +916,7 @@ async function importQuiz(file){
   try{
     const d=JSON.parse(await file.text());if(!d.quiz||!Array.isArray(d.quiz.rounds))throw 0;
     for(const [id,u] of Object.entries(d.media||{}))await putMedia(id,fromDataURL(u));
-    S=d.quiz;S.scores=S.scores||{};save();sel={r:0,q:0};setTab('build');toast('Quiz opened');fillAccents();
+    S=d.quiz;S.scores=S.scores||{};save();sel={r:0,q:0};setTab('build');toast('Quiz opened');fillAccents();fillRatios();
   }catch(e){toast('That file is not a quiz file from this app')}
 }
 async function upload(kind,file){
@@ -906,6 +924,7 @@ async function upload(kind,file){
   const id=uid();await putMedia(id,file);
   if(kind==='audio'&&playingId===q.id)stopAudio();
   q[kind]=id;prevAns=kind==='ansImage'?true:kind==='image'?false:prevAns;save();renderBuild();
+  if(kind!=='audio')fillRatios();
 }
 
 /* events */
@@ -961,7 +980,7 @@ document.addEventListener('input',e=>{
   if(el.id==='qncolor'){S.qncolor=el.value;save();renderSign();refreshPreview();return}
   if(el.id==='qcolor'){S.qcolor=el.value;save();applyFont();showSign('q');return}
   if(d.w){(S.words??={})[d.w]=el.value;save();showSign(WD[d.w][2]);return}
-  if(d.f==='show'){curQ().hideText=!el.checked;save();refreshPreview();return}
+  if(d.f==='show'){curQ().hideText=!el.checked;save();renderEditor();return}
   if(d.f){const q=curQ();q[d.f]=['points','start','dur'].includes(d.f)?Math.max(0,+el.value||0):el.value;save();if(!['start','dur','notes'].includes(d.f))refreshPreview();return}
   if('shade' in d){if(d.t)S.titleShade=+el.value;else{S.rounds[+d.r].shade=+el.value}save();refreshPreview();return}
   if(d.rf==='name'){S.rounds[+d.r].name=el.value;save();return}
@@ -1021,7 +1040,7 @@ if(AUD){
 }else{
   renderBuild();
   updCheck();
-  loadMedia().then(()=>{mediaReady=true;updCheck();fillAccents();if(!$('#build').hidden)renderEditor()});
+  loadMedia().then(()=>{mediaReady=true;updCheck();fillAccents();fillRatios();if(!$('#build').hidden)renderEditor()});
 }
 }
 </script>
