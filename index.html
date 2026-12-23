@@ -246,6 +246,7 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .thumbs.q2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .qs .kick{font-family:var(--qf,Nunito),system-ui,sans-serif;font-size:calc(2.3cqw*var(--qk,1))}
 .qcset .slide.qs .qtext,.qcset .slide.qs .kick{color:var(--qc)!important}
+.slide.qs .card.qnc .kick,.slide.qs .card.qnc h2.qn{color:var(--qnc)!important;opacity:1}
 .qsample{font:var(--qw,800) calc(24px*var(--qs,1))/1.25 var(--qf,Nunito),system-ui,sans-serif;margin:0;color:var(--ink,inherit)}
 .hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 .hrow label{flex:1 1 120px}
@@ -260,7 +261,7 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
 .spvh label{width:200px}
 .fsample{font:var(--hw,700) calc(34px*var(--hs,1))/1.1 var(--hf,'Mountains of Christmas'),Georgia,serif;color:var(--acc2);margin:0}
 .chk{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--ink);font-weight:500}
-.chk input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+.chk input{flex:none;width:20px;height:20px;min-height:0;accent-color:var(--acc)}
 .chk small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 /* show */
 #show{position:fixed;inset:0;z-index:50;background:#03130d}
@@ -425,6 +426,39 @@ const THEMES={pine:'Pine forest',cranberry:'Cranberry',frost:'Frosty morning',gi
 const FONTS={festive:['Christmas lettering',"'Mountains of Christmas'",1,700],elegant:['Elegant serif',"'Playfair Display'",.8,700],classic:['Classic serif',"'DM Serif Display'",.84,400],bold:['Bold modern',"Montserrat",.68,800],rounded:['Friendly rounded',"Nunito",.76,800],tall:['Tall poster',"Oswald",.86,600],script:['Retro script',"Lobster",.86,400]};
 const QFONTS={rounded:['Friendly rounded (original)','Nunito',1,800],clean:['Clean modern','Inter',.97,700],bold:['Bold modern','Montserrat',.89,800],elegant:['Elegant serif',"'Playfair Display'",1.05,700],classic:['Classic serif',"'DM Serif Display'",1.1,400],tall:['Tall poster','Oswald',1.13,600],script:['Retro script','Lobster',1.13,400],festive:['Christmas lettering',"'Mountains of Christmas'",1.25,700]};
 const QSIZES=[['small','Smaller',.85],['normal','Normal',1],['large','Larger',1.15],['xl','Largest',1.3]];
+const QNCOLS=[['match','Same as the headings'],['auto','Match the background picture'],['custom','A colour I choose']];
+// pick the most eye-catching colour in a picture: hue buckets weighted by how saturated and mid-bright each pixel is
+async function pictureHue(blob){
+  try{
+    const bm=await createImageBitmap(blob,{resizeWidth:64,resizeHeight:36}),c=document.createElement('canvas');c.width=64;c.height=36;
+    const x=c.getContext('2d');x.drawImage(bm,0,0);const d=x.getImageData(0,0,64,36).data,bins=new Array(36).fill(0),hs=new Array(36).fill(0),ss=new Array(36).fill(0);let tot=0;
+    for(let i=0;i<d.length;i+=4){
+      const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dl=mx-mn;if(!dl)continue;
+      const sat=dl/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/dl)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;h=(h*60+360)%360;
+      const wgt=sat*sat*(1-Math.abs(l-.5)*1.6);if(wgt<=0)continue;const k=Math.floor(h/10)%36;bins[k]+=wgt;hs[k]+=h*wgt;ss[k]+=sat*wgt;tot+=wgt;
+    }
+    let best=0;for(let k=1;k<36;k++)if(bins[k]+bins[(k+35)%36]*.5+bins[(k+1)%36]*.5>bins[best]+bins[(best+35)%36]*.5+bins[(best+1)%36]*.5)best=k;
+    if(!bins[best]||tot/(64*36)<.04)return {h:0,s:0};
+    return {h:Math.round(hs[best]/bins[best]),s:+(ss[best]/bins[best]).toFixed(2)};
+  }catch(e){return null}
+}
+async function fillAccents(){
+  let changed=false;
+  for(const r of S.rounds){if(!r.bg){if(r.acc){r.acc=null;changed=true}continue}
+    if(r.acc?.id===r.bg||!blobs.has(r.bg))continue;
+    const a=await pictureHue(blobs.get(r.bg));if(a){r.acc={id:r.bg,...a};changed=true}}
+  if(changed){save();if(mode==='build'){renderEditor();renderSign()}}
+}
+// the question-number colour for a round, or '' to keep the heading colour
+function qnColour(r){
+  const m=S.qncol||'match';
+  if(m==='custom')return S.qncolor||'#f3c34b';
+  if(m!=='auto'||!r.acc||r.acc.id!==r.bg)return '';
+  const light=r.box==='light';
+  if(r.acc.s<.12)return light?'#b3122e':'#f3c34b'; // a grey picture: fall back to red or gold
+  const sat=Math.round(Math.min(90,Math.max(60,r.acc.s*100)));
+  return `hsl(${r.acc.h} ${sat}% ${light?30:72}%)`;
+}
 const SAMPLEQ={text:'Which reindeer has a red nose?',answer:'Rudolph',points:1};
 function applyQFont(){const f=QFONTS[S.qfont]||QFONTS.rounded,de=document.documentElement,st=de.style,z=(QSIZES.find(x=>x[0]===S.qsize)||QSIZES[1])[2];
   st.setProperty('--qf',f[1]);st.setProperty('--qs',f[2]);st.setProperty('--qw',f[3]);st.setProperty('--qk',f[2]*z);
@@ -496,7 +530,7 @@ function qSlide(ri,qi,showAns,tag='',qo=null){
   const pic=(showAns&&q.ansImage)||q.image,img=pic&&media.get(pic);
   const clip=q.audio?PLAY:(r.type==='music'?'<p class="note">No clip added yet</p>':'');
   const pts=+q.points===1?'':` · ${fmt(+q.points)} points`;
-  const body=`<div class="card">${q.hideText?`<p class="kick">Round ${ri+1}${pts}${tag}</p><h2 class="qn">Question ${qi+1}</h2>`:`<p class="kick">Round ${ri+1} · Question ${qi+1}${pts}${tag}</p><p class="qtext ${q.text.length>110?'long':''}">${q.text?esc(q.text):'<span class="ph">Type your question</span>'}</p>`}</div>${img?`<img class="qimg" src="${img}" alt="">`:''}${clip}${showAns?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:''}`;
+  const qnc=qnColour(r),body=`<div class="card${qnc?' qnc':''}"${qnc?` style="--qnc:${qnc}"`:''}>${q.hideText?`<p class="kick">Round ${ri+1}${pts}${tag}</p><h2 class="qn">Question ${qi+1}</h2>`:`<p class="kick">Round ${ri+1} · Question ${qi+1}${pts}${tag}</p><p class="qtext ${q.text.length>110?'long':''}">${q.text?esc(q.text):'<span class="ph">Type your question</span>'}</p>`}</div>${img?`<img class="qimg" src="${img}" alt="">`:''}${clip}${showAns?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:''}`;
   return frame(r.theme,body,'qs'+(img?` hasimg ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:''),bgOf(r.bg,r.shade,r.box),false);
 }
 function standings(ri){
@@ -537,7 +571,10 @@ function renderBuild(){
     ${S.hcolor?'<button data-act="hcreset">Go back to the original colours</button>':'<p class="hint2">Headings are gold, or red on light panels, until you pick a colour.</p>'}`;
   $('#hwords').innerHTML=Object.entries(WD).map(([k,v])=>`<label>${v[0]}<input data-w="${k}" value="${esc(S.words?.[k]||'')}" placeholder="${esc(v[1]())}"></label>`).join('')+'<p class="hint2">Leave a box empty to use the wording shown in grey. Click into a box to preview its slide.</p>';
   $('#qfont').innerHTML=Object.entries(QFONTS).map(([k,f])=>`<option value="${k}"${(S.qfont||'rounded')===k?' selected':''}>${f[0]}</option>`).join('');
-  $('#qstyle').innerHTML=`<div class="hrow"><label>Text colour<input type="color" id="qcolor" value="${S.qcolor||'#ffffff'}"></label><label>Text size<select id="qsize">${QSIZES.map(([v,l])=>`<option value="${v}"${(S.qsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+  $('#qstyle').innerHTML=`<label>Question number colour<select id="qncol">${QNCOLS.map(([v,l])=>`<option value="${v}"${(S.qncol||'match')===v?' selected':''}>${l}</option>`).join('')}</select></label>
+    ${S.qncol==='custom'?`<label>Number colour<input type="color" id="qncolor" value="${S.qncolor||'#f3c34b'}"></label>`:''}
+    <p class="hint2">${{match:'"Round 1 · Question 1" stays as it is now, and "Question 1" on slides with hidden text uses the heading colour (gold, or red on light panels).',auto:"Each round picks a bright colour from its own background picture, made lighter on dark panels and deeper on light ones. Rounds without a picture use the heading colour.",custom:'Used for "Round 1 · Question 1" and for "Question 1" on slides with hidden text, in every round.'}[S.qncol||'match']}</p>
+    <div class="hrow"><label>Text colour<input type="color" id="qcolor" value="${S.qcolor||'#ffffff'}"></label><label>Text size<select id="qsize">${QSIZES.map(([v,l])=>`<option value="${v}"${(S.qsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     ${S.qcolor?'<button data-act="qcreset">Go back to the original colours</button>':'<p class="hint2">Question text is white, or dark on light panels, until you pick a colour. The font and size also apply to the answer.</p>'}`;
   $('#hfont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${(S.font||'festive')===k?' selected':''}>${f[0]}</option>`).join('');
   $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background picture');
@@ -861,7 +898,7 @@ async function importQuiz(file){
   try{
     const d=JSON.parse(await file.text());if(!d.quiz||!Array.isArray(d.quiz.rounds))throw 0;
     for(const [id,u] of Object.entries(d.media||{}))await putMedia(id,fromDataURL(u));
-    S=d.quiz;S.scores=S.scores||{};save();sel={r:0,q:0};setTab('build');toast('Quiz opened');
+    S=d.quiz;S.scores=S.scores||{};save();sel={r:0,q:0};setTab('build');toast('Quiz opened');fillAccents();
   }catch(e){toast('That file is not a quiz file from this app')}
 }
 async function upload(kind,file){
@@ -921,6 +958,7 @@ document.addEventListener('input',e=>{
   if(el.id==='jokers'){S.jokers=el.checked;save();renderSign();return}
   if(el.id==='qtitle'){S.title=el.value;save();$('#qname').textContent=S.title?'· '+S.title:'';renderSign();return}
   if(el.id==='hcolor'){S.hcolor=el.value;save();applyFont();showSign();return}
+  if(el.id==='qncolor'){S.qncolor=el.value;save();renderSign();refreshPreview();return}
   if(el.id==='qcolor'){S.qcolor=el.value;save();applyFont();showSign('q');return}
   if(d.w){(S.words??={})[d.w]=el.value;save();showSign(WD[d.w][2]);return}
   if(d.f==='show'){curQ().hideText=!el.checked;save();refreshPreview();return}
@@ -943,10 +981,11 @@ document.addEventListener('change',e=>{
   if(el.tagName==='SELECT'&&d.rf){S.rounds[+d.r][d.rf]=el.value;sel={r:+d.r,q:Math.min(Math.max(sel.r===+d.r?sel.q:0,0),S.rounds[+d.r].questions.length-1)};save();renderBuild();return}
   if('box' in d){if(d.t)S.titleBox=el.value;else S.rounds[+d.r].box=el.value;save();refreshPreview();return}
   if(d.up){upload(d.up,el.files[0]);return}
-  if('bgup' in d&&el.files[0]){const f=el.files[0],id=uid();putMedia(id,f).then(()=>{if(d.t){S.titleBg=id;toast('Shown on the welcome and winner slides')}else{S.rounds[+d.r].bg=id;sel={r:+d.r,q:0}}save();renderBuild()});return}
+  if('bgup' in d&&el.files[0]){const f=el.files[0],id=uid();putMedia(id,f).then(()=>{if(d.t){S.titleBg=id;toast('Shown on the welcome and winner slides')}else{S.rounds[+d.r].bg=id;sel={r:+d.r,q:0}}save();renderBuild();fillAccents()});return}
   if(el.id==='importer'){importQuiz(el.files[0]);el.value='';return}
   if(el.id==='hfont'){S.font=el.value;save();applyFont();return}
   if(el.id==='qfont'){S.qfont=el.value;save();applyFont();showSign('q');return}
+  if(el.id==='qncol'){S.qncol=el.value;save();renderBuild();showSign('q');if(el.value==='auto')fillAccents();return}
   if(el.id==='qsize'){S.qsize=el.value;save();applyFont();showSign('q');return}
   if(el.id==='hsize'){S.hsize=el.value;save();applyFont();showSign();return}
   if(el.id==='hcolor'){if(!$('[data-act=hcreset]'))renderBuild();return}
@@ -982,7 +1021,7 @@ if(AUD){
 }else{
   renderBuild();
   updCheck();
-  loadMedia().then(()=>{mediaReady=true;updCheck();if(!$('#build').hidden)renderEditor()});
+  loadMedia().then(()=>{mediaReady=true;updCheck();fillAccents();if(!$('#build').hidden)renderEditor()});
 }
 }
 </script>
