@@ -82,6 +82,7 @@ h2,h3{margin:0}
 .card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:grid;gap:16px;box-shadow:var(--shadow)}
 .card2>h3,.panel>h2{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:650}
 .card2>h3::before,.panel>h2::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--dot,var(--acc))}
+.qtitlebox{gap:8px;padding:16px 22px}.qtitlebox input{font-size:19px;font-weight:600;min-height:48px}
 .d-red{--dot:var(--acc)}.d-blue{--dot:var(--blue)}.d-gold{--dot:var(--acc2)}.d-green{--dot:var(--grn)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:14px}
 .flash>.card2:first-of-type{animation:flash 1.2s ease-out}
@@ -611,7 +612,7 @@ function renderBuild(){
   if(!$('#settings').hidden)renderSign();
 }
 const bgRow=(id,shade,box,attr,title)=>`<div class="bgrow"><span class="bgtitle">${title}</span>${id?`<span class="thumb" style="background-image:url('${media.get(id)||''}')"></span>`:''}<span class="file">${id?'Change':'Add a picture'}<input type="file" accept="image/*" data-bgup ${attr}></span>${id?`<button data-act="rmbg" ${attr}>Remove</button><label class="shade">Darken<input type="range" min="0" max="80" step="5" data-shade ${attr} value="${shade??45}"></label><label class="shade">Text<select data-box ${attr}>${[['dark','Dark panel'],['light','Light panel'],['none','No panel']].map(([v,l])=>`<option value="${v}"${(box||'dark')===v?' selected':''}>${l}</option>`).join('')}</select></label>`:''}</div>`;
-const qLabel=(q,qi)=>`${qi+1}. ${q.audio?'♪ ':''}${esc(q.text)||'New question'}`;
+const qLabel=(q,qi)=>`${qi+1}. ${q.audio?'♪ ':''}${esc((q.title||'').trim()||q.text)||'New question'}`;
 const curQ=()=>S.rounds[sel.r]?.questions[sel.q];
 function pviewHTML(){
   const r=S.rounds[sel.r];
@@ -626,10 +627,11 @@ function renderEditor(){
   const music=r.type==='music';
   $('#pview').innerHTML=pviewHTML();
   $('#editor').innerHTML=`<div class="colhead"><h2>Question ${sel.q+1}</h2><span>Round ${sel.r+1}: ${esc(r.name)}</span></div>
+  <section class="card2 qtitlebox"><label>Question title<input data-f="title" value="${esc(q.title||'')}" placeholder="Question ${sel.q+1}" maxlength="80"></label>
+    <p class="hint2">Shown in the rounds list. If you hide the question text, it's also the title on the slide.</p></section>
   <section class="card2 d-red"><h3>Question and answer</h3>
     <label>Question<textarea data-f="text" rows="3" placeholder="${music?'Name the song and the artist':'Type your question'}">${esc(q.text)}</textarea></label>
-    <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just a title (and picture). You'll still see the question in presenter view.</small></span></label>
-    ${q.hideText?`<label>Slide title, shown instead of the question<input data-f="title" value="${esc(q.title||'')}" placeholder="Question ${sel.q+1}" maxlength="80"></label>`:''}
+    <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question title (and picture). You'll still see the question in presenter view.</small></span></label>
     <div class="two"><label>Answer<input data-f="answer" value="${esc(q.answer)}"></label>
     <label>Points<input type="number" min="0" step="0.5" data-f="points" value="${q.points}"></label></div>
     <label>Presenter notes<textarea data-f="notes" rows="3" placeholder="Only you see these, on your laptop in presenter view. For example: also accept 'Rudi'.">${esc(q.notes||'')}</textarea></label>
@@ -716,7 +718,7 @@ function growBars(){requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.sli
 function notesHTML(s){
   const r=S.rounds[s.ri];
   switch(s.k){
-    case 'q':{const q=r.questions[s.qi];return `<p class="nl">Round ${s.ri+1} · Question ${s.qi+1}${s.ans?' · answer slide':''}${q.hideText?'<span class="tag">Question hidden on TV</span>':''}</p>
+    case 'q':{const q=r.questions[s.qi];return `<p class="nl">Round ${s.ri+1} · Question ${s.qi+1}${(q.title||'').trim()?' · '+esc(q.title.trim()):''}${s.ans?' · answer slide':''}${q.hideText?'<span class="tag">Question hidden on TV</span>':''}</p>
       <p class="pq">${esc(q.text)||'<span class="pm">No question written</span>'}</p>
       <p class="nl">Answer${revealed||s.ans?' (showing on TV)':''}</p><p class="na">${esc(q.answer)||'No answer written'}</p>
       ${q.audio?`<div class="prow"><button data-act="play" style="width:auto;padding:0 18px">Play / pause clip</button><span class="pm">${q.start?'from '+q.start+'s':''}${q.dur?' for '+q.dur+'s':''}</span></div>`:''}
