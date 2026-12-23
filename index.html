@@ -75,6 +75,11 @@ h2,h3{margin:0}
 .rnd ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .qb{width:100%;text-align:start;background:transparent;font-weight:400;border:0;box-shadow:none;min-height:42px;padding:8px 12px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qb:hover{background:var(--soft)!important}
+.qb{display:flex;align-items:center;gap:10px}.qbt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.qst{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;line-height:1;border:1.5px solid var(--bline);color:#fff}
+.qst.ok{background:#2f9e6e;border-color:#2f9e6e}.qst.warn{background:#e0a020;border-color:#e0a020;color:#2a1a00}
+.rdone{flex:none;margin-inline-start:auto}.rdone b{font-size:12px;font-weight:650;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}.rdone b.all{background:color-mix(in srgb,#2f9e6e 18%,transparent);color:#2f9e6e}
+.fin{padding-top:4px}.finwarn{margin:0;font-size:13px;font-weight:500;color:#b07800;background:color-mix(in srgb,#e0a020 14%,transparent);border-radius:8px;padding:8px 12px}
 .qb.on,.qb.on:hover{background:color-mix(in srgb,var(--tc) 20%,var(--card))!important;font-weight:600;box-shadow:inset 4px 0 0 var(--tc)}
 .add{background:transparent;box-shadow:none;border:1.5px dashed var(--bline);color:var(--mut);font-size:15px}
 .add:hover{color:var(--ink);border-color:var(--tc)}
@@ -82,7 +87,7 @@ h2,h3{margin:0}
 .card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:grid;gap:16px;box-shadow:var(--shadow)}
 .card2>h3,.panel>h2{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:650}
 .card2>h3::before,.panel>h2::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--dot,var(--acc))}
-.qtitlebox{gap:8px;padding:16px 22px}.qtitlebox input{font-size:19px;font-weight:600;min-height:48px}
+.qtitlebox{gap:8px;padding:16px 22px}.qtitlebox input:not([type=checkbox]){font-size:19px;font-weight:600;min-height:48px}
 .d-red{--dot:var(--acc)}.d-blue{--dot:var(--blue)}.d-gold{--dot:var(--acc2)}.d-green{--dot:var(--grn)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:14px}
 .flash>.card2:first-of-type{animation:flash 1.2s ease-out}
@@ -596,7 +601,7 @@ function renderBuild(){
   $('#hfont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${(S.font||'festive')===k?' selected':''}>${f[0]}</option>`).join('');
   $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background picture');
   $('#rounds').innerHTML=S.rounds.map((r,ri)=>`<section class="rnd th-${r.theme} ${ri===sel.r?'on':''}">
-    <div class="rh"><span class="num">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name">${r.type==='music'?'<span class="rtag">Music</span>':''}</div>
+    <div class="rh"><span class="num">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name">${r.type==='music'?'<span class="rtag">Music</span>':''}<span class="rdone" data-rdone="${ri}">${rdoneHTML(r)}</span></div>
     <div class="ropts">
       <label>Type<select data-r="${ri}" data-rf="type"><option value="standard"${r.type==='standard'?' selected':''}>Standard</option><option value="music"${r.type==='music'?' selected':''}>Music</option></select></label>
       <label>Colour<select data-r="${ri}" data-rf="theme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${r.theme===k?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -604,7 +609,7 @@ function renderBuild(){
       <label>Pictures<select data-r="${ri}" data-rf="pstyle">${Object.entries(PSTYLES).map(([k,v])=>`<option value="${k}"${(r.pstyle||'white')===k?' selected':''}>${v}</option>`).join('')}</select></label>
     </div>
     ${bgRow(r.bg,r.shade,r.box,`data-r="${ri}"`,'Background picture for this round')}
-    <ol>${r.questions.map((q,qi)=>`<li><button class="qb ${ri===sel.r&&qi===sel.q?'on':''}" data-act="sel" data-r="${ri}" data-q="${qi}">${qLabel(q,qi)}</button></li>`).join('')}</ol>
+    <ol>${r.questions.map((q,qi)=>`<li><button class="qb ${ri===sel.r&&qi===sel.q?'on':''}" data-act="sel" data-r="${ri}" data-q="${qi}">${qLabel(q,qi,r)}</button></li>`).join('')}</ol>
     <button class="add" data-act="addq" data-r="${ri}">Add question</button>
     <div class="racts"><button data-act="rup" data-r="${ri}"${ri?'':' disabled'}>Move up</button><button data-act="rdown" data-r="${ri}"${ri<S.rounds.length-1?'':' disabled'}>Move down</button><button class="del" data-act="delr" data-r="${ri}"${S.rounds.length>1?'':' disabled title="A quiz needs at least one round"'}>Delete round</button></div>
   </section>`).join('')+`<button class="add addr" data-act="addr">Add a round</button>`;
@@ -612,7 +617,21 @@ function renderBuild(){
   if(!$('#settings').hidden)renderSign();
 }
 const bgRow=(id,shade,box,attr,title)=>`<div class="bgrow"><span class="bgtitle">${title}</span>${id?`<span class="thumb" style="background-image:url('${media.get(id)||''}')"></span>`:''}<span class="file">${id?'Change':'Add a picture'}<input type="file" accept="image/*" data-bgup ${attr}></span>${id?`<button data-act="rmbg" ${attr}>Remove</button><label class="shade">Darken<input type="range" min="0" max="80" step="5" data-shade ${attr} value="${shade??45}"></label><label class="shade">Text<select data-box ${attr}>${[['dark','Dark panel'],['light','Light panel'],['none','No panel']].map(([v,l])=>`<option value="${v}"${(box||'dark')===v?' selected':''}>${l}</option>`).join('')}</select></label>`:''}</div>`;
-const qLabel=(q,qi)=>`${qi+1}. ${q.audio?'♪ ':''}${esc((q.title||'').trim()||q.text)||'New question'}`;
+const finWarn=(r,q)=>q.done&&qProblems(r,q).length?`<p class="finwarn">Marked finished, but: ${qProblems(r,q).map(esc).join('; ')}.</p>`:'';
+const rdoneHTML=r=>{const n=doneCount(r),t=r.questions.length;return t?`<b class="${n===t?'all':''}" title="${n} of ${t} questions finished">${n===t?'✓ ':''}${n}/${t}</b>`:''};
+function qProblems(r,q){
+  const out=[];
+  if(!q.text.trim())out.push('no question written');
+  if(!String(q.answer??'').trim())out.push('no answer written');
+  if(r.type==='music'&&!q.audio)out.push('no sound clip, and this is a music round');
+  if(mediaReady)[['image','picture'],['ansImage','answer picture'],['audio','sound clip']].forEach(([f,n])=>{if(q[f]&&!media.has(q[f]))out.push(`the ${n} has gone missing. Add it again`)});
+  return out;
+}
+const qStatus=(r,q)=>!q.done?'todo':qProblems(r,q).length?'warn':'ok';
+const STMARK={ok:['✓','Finished'],warn:['!','Marked finished, but something is missing'],todo:['','Not finished yet']};
+const doneCount=r=>r.questions.filter(q=>qStatus(r,q)==='ok').length;
+const qLabel=(q,qi,r)=>{const st=qStatus(r,q),tip=st==='warn'?`Marked finished, but: ${qProblems(r,q).join('; ')}`:STMARK[st][1];
+  return `<i class="qst ${st}" title="${esc(tip)}" aria-label="${esc(tip)}">${STMARK[st][0]}</i><span class="qbt">${qi+1}. ${q.audio?'♪ ':''}${esc((q.title||'').trim()||q.text)||'New question'}</span>`};
 const curQ=()=>S.rounds[sel.r]?.questions[sel.q];
 function pviewHTML(){
   const r=S.rounds[sel.r];
@@ -628,7 +647,9 @@ function renderEditor(){
   $('#pview').innerHTML=pviewHTML();
   $('#editor').innerHTML=`<div class="colhead"><h2>Question ${sel.q+1}</h2><span>Round ${sel.r+1}: ${esc(r.name)}</span></div>
   <section class="card2 qtitlebox"><label>Question title<input data-f="title" value="${esc(q.title||'')}" placeholder="Question ${sel.q+1}" maxlength="80"></label>
-    <p class="hint2">Shown in the rounds list. If you hide the question text, it's also the title on the slide.</p></section>
+    <p class="hint2">Shown in the rounds list. If you hide the question text, it's also the title on the slide.</p>
+    <label class="chk fin"><input type="checkbox" data-f="done"${q.done?' checked':''}><span>Finished<small>Tick when you're happy with this question. It shows as a tick in the rounds list.</small></span></label>
+    <div id="finwarn">${finWarn(r,q)}</div></section>
   <section class="card2 d-red"><h3>Question and answer</h3>
     <label>Question<textarea data-f="text" rows="3" placeholder="${music?'Name the song and the artist':'Type your question'}">${esc(q.text)}</textarea></label>
     <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question title (and picture). You'll still see the question in presenter view.</small></span></label>
@@ -685,7 +706,7 @@ function refreshPreview(){
   if(!curQ())return;
   if(!$('#settings').hidden)renderSign();
   const p=$('#pview .prev');if(p)p.innerHTML=prevHTML();$$('#pview .tb').forEach(t=>{const v=t.dataset.v==='1';t.innerHTML=qSlide(sel.r,sel.q,v)+`<span>${v?'Answer slide':'Question slide'}</span>`});
-  const b=$(`.qb[data-r="${sel.r}"][data-q="${sel.q}"]`);if(b)b.innerHTML=qLabel(curQ(),sel.q);
+  const b=$(`.qb[data-r="${sel.r}"][data-q="${sel.q}"]`);if(b)b.innerHTML=qLabel(curQ(),sel.q,S.rounds[sel.r]);const rd=$(`[data-rdone="${sel.r}"]`);if(rd)rd.innerHTML=rdoneHTML(S.rounds[sel.r]);const fw=$('#finwarn');if(fw)fw.innerHTML=finWarn(S.rounds[sel.r],curQ());
 }
 
 /* teams view */
@@ -847,20 +868,19 @@ function confetti(){if(still)return;const C=['#f3c34b','#d62839','#ffffff','#2fa
 let toastT;
 let mediaReady=false,chkItems=[],chkThen=null,undoS=null,undoT=0;
 function checkQuiz(){
-  const fix=[],look=[];
+  const fix=[],look=[];let unfin=0,firstUn=null;
   S.rounds.forEach((r,ri)=>{
     const rn=`Round ${ri+1}${r.name.trim()&&r.name.trim()!=='Round '+(ri+1)?` (${esc(r.name.trim())})`:''}`;
     if(!r.questions.length)fix.push({t:`${rn} has no questions`,r:ri});
     r.questions.forEach((q,qi)=>{const at=`${rn}, question ${qi+1}`,g={r:ri,q:qi};
-      if(!q.text.trim())fix.push({t:`${at}: no question written`,...g});
-      if(!String(q.answer??'').trim())fix.push({t:`${at}: no answer written`,...g});
-      if(r.type==='music'&&!q.audio)fix.push({t:`${at}: no sound clip, and this is a music round`,...g});
-      if(mediaReady)[['image','picture'],['ansImage','answer picture'],['audio','sound clip']].forEach(([f,n])=>{if(q[f]&&!media.has(q[f]))fix.push({t:`${at}: the ${n} has gone missing. Add it again`,...g})});
+      qProblems(r,q).forEach(t=>fix.push({t:`${at}: ${t}`,...g}));
+      if(!q.done){unfin++;if(!firstUn)firstUn=g}
       if(!(+q.points>0))look.push({t:`${at} is worth 0 points`,...g});
     });
     if(!r.bg)look.push({t:`${rn} has no background picture`,r:ri});
     else if(mediaReady&&!media.has(r.bg))fix.push({t:`${rn}: the background picture has gone missing. Add it again`,r:ri});
   });
+  if(unfin)look.push({t:`${pl(unfin,'question')} ${unfin===1?"isn't":"aren't"} marked finished yet`,...firstUn});
   const nm=S.teams.map(t=>t.name.trim().toLowerCase()),named=nm.filter(Boolean);
   if(!S.teams.length)fix.push({t:'There are no teams',tab:'teams'});
   else if(S.teams.length===1)look.push({t:'There is only one team',tab:'teams'});
@@ -953,7 +973,7 @@ document.addEventListener('click',e=>{
     case 'sel':stopAudio();sel={r:R,q:Qi};renderBuild();toEditor();break;
     case 'addq':S.rounds[R].questions.push(Q(S.rounds[R].type==='music'?'Name the song and the artist':'',''));sel={r:R,q:S.rounds[R].questions.length-1};save();renderBuild();toEditor();$('#editor textarea')?.focus({preventScroll:true});break;
     case 'up':case 'down':{const to=sel.q+(b.dataset.act==='up'?-1:1);if(to<0||to>=qs.length)break;[qs[sel.q],qs[to]]=[qs[to],qs[sel.q]];sel.q=to;save();renderBuild();break}
-    case 'dup':qs.splice(sel.q+1,0,{...qs[sel.q],id:uid()});sel.q++;save();renderBuild();break;
+    case 'dup':qs.splice(sel.q+1,0,{...qs[sel.q],id:uid(),done:false});sel.q++;save();renderBuild();break;
     case 'delq':confirmClick(b,()=>{snap(`Question ${sel.q+1} deleted`);qs.splice(sel.q,1);sel.q=Math.min(sel.q,qs.length-1);save();renderBuild()});break;
     case 'addr':S.rounds.push(newRound(S.rounds.length));sel={r:S.rounds.length-1,q:0};save();renderBuild();$$('#rounds .rnd').pop()?.scrollIntoView({block:'nearest',behavior:'smooth'});$$('#rounds .rname').pop()?.select();toast(`Round ${S.rounds.length} added`);break;
     case 'rup':case 'rdown':{const rs=S.rounds,to=R+(b.dataset.act==='rup'?-1:1);if(to<0||to>=rs.length)break;[rs[R],rs[to]]=[rs[to],rs[R]];if(sel.r===R)sel.r=to;else if(sel.r===to)sel.r=R;save();renderBuild();$$('#rounds .rnd')[to]?.scrollIntoView({block:'nearest',behavior:'smooth'});break}
@@ -982,6 +1002,7 @@ document.addEventListener('input',e=>{
   if(el.id==='qncolor'){S.qncolor=el.value;save();renderSign();refreshPreview();return}
   if(el.id==='qcolor'){S.qcolor=el.value;save();applyFont();showSign('q');return}
   if(d.w){(S.words??={})[d.w]=el.value;save();showSign(WD[d.w][2]);return}
+  if(d.f==='done'){curQ().done=el.checked;save();renderBuild();return}
   if(d.f==='show'){curQ().hideText=!el.checked;save();renderEditor();return}
   if(d.f){const q=curQ();q[d.f]=['points','start','dur'].includes(d.f)?Math.max(0,+el.value||0):el.value;save();if(!['start','dur','notes'].includes(d.f))refreshPreview();return}
   if('shade' in d){if(d.t)S.titleShade=+el.value;else{S.rounds[+d.r].shade=+el.value}save();refreshPreview();return}
