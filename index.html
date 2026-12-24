@@ -80,7 +80,9 @@ h2,h3{margin:0}
 .qst{cursor:pointer;transition:transform .1s,box-shadow .1s}.qst:hover{transform:scale(1.15);box-shadow:0 0 0 3px color-mix(in srgb,#2f9e6e 30%,transparent)}
 .qst.ok{background:#2f9e6e;border-color:#2f9e6e}.qst.warn{background:#e0a020;border-color:#e0a020;color:#2a1a00}
 .rdone{flex:none;margin-inline-start:auto}.rdone b{font-size:12px;font-weight:650;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}.rdone b.all{background:color-mix(in srgb,#2f9e6e 18%,transparent);color:#2f9e6e}
-.fin{padding-top:4px}.finwarn{margin:0;font-size:13px;font-weight:500;color:#b07800;background:color-mix(in srgb,#e0a020 14%,transparent);border-radius:8px;padding:8px 12px}
+.fin{padding-top:4px}.two.eq{grid-template-columns:1fr 1fr}
+.lowres{flex:1 1 100%;margin:0;font-size:13px;font-weight:500;color:#b07800;background:color-mix(in srgb,#e0a020 14%,transparent);border-radius:8px;padding:8px 12px}
+.finwarn{margin:0;font-size:13px;font-weight:500;color:#b07800;background:color-mix(in srgb,#e0a020 14%,transparent);border-radius:8px;padding:8px 12px}
 .qb.on,.qb.on:hover{background:color-mix(in srgb,var(--tc) 20%,var(--card))!important;font-weight:600;box-shadow:inset 4px 0 0 var(--tc)}
 .add{background:transparent;box-shadow:none;border:1.5px dashed var(--bline);color:var(--mut);font-size:15px}
 .add:hover{color:var(--ink);border-color:var(--tc)}
@@ -454,13 +456,23 @@ async function pictureHue(blob){
   }catch(e){return null}
 }
 async function fillRatios(){
-  let changed=false;S.ar??={};
-  for(const r of S.rounds)for(const q of r.questions)for(const id of [q.image,q.ansImage]){
-    if(!id||S.ar[id]||!blobs.has(id))continue;
-    try{const bm=await createImageBitmap(blobs.get(id));S.ar[id]=+(bm.width/bm.height).toFixed(3);bm.close?.();changed=true}catch(e){}
+  let changed=false;S.ar??={};S.px??={};
+  const ids=[S.titleBg,...S.rounds.flatMap(r=>[r.bg,...r.questions.flatMap(q=>[q.image,q.ansImage])])];
+  for(const id of ids){
+    if(!id||(S.ar[id]&&S.px[id])||!blobs.has(id))continue;
+    try{const bm=await createImageBitmap(blobs.get(id));S.ar[id]=+(bm.width/bm.height).toFixed(3);S.px[id]=[bm.width,bm.height];bm.close?.();changed=true}catch(e){}
   }
-  if(changed){save();if(mode==='build')renderEditor();renderSign()}
+  if(changed){save();if(mode==='build')renderBuild();renderSign()}
 }
+// is a picture too small for a 1080p TV? Question pictures fill roughly 650 pixels of height (850 when beside the question);
+// backgrounds fill the whole 1920-wide screen. More than about 1.8x enlargement starts to look soft.
+function lowRes(id,kind){
+  const px=id&&S.px?.[id];if(!px)return null;const [w,h]=px;
+  if(kind==='bg')return w<1050?px:null;
+  const ratio=w/h,shown=ratio<.85?850:Math.min(650,1000/ratio);
+  return shown/h>1.8?px:null;
+}
+const lowNote=(id,kind)=>{const px=lowRes(id,kind);return px?`<p class="lowres">Low resolution (${px[0]} × ${px[1]} pixels), so it may look blurry on the TV. A larger version of the same picture would look sharper.</p>`:''};
 async function fillAccents(){
   let changed=false;
   for(const r of S.rounds){if(!r.bg){if(r.acc){r.acc=null;changed=true}continue}
@@ -547,7 +559,7 @@ const PLAY=`<button class="play" data-act="play" aria-label="Play or pause the c
 function qSlide(ri,qi,showAns,tag='',qo=null){
   const r=S.rounds[ri],q=qo||r.questions[qi];
   const pic=(showAns&&q.ansImage)||q.image,img=pic&&media.get(pic);
-  const ar=pic&&S.ar?.[pic],lay=q.layout||'auto',side=!!img&&(lay==='side'||(lay==='auto'&&!!ar&&ar<.85));
+  const ar=pic&&S.ar?.[pic],lay=showAns&&q.alayout&&q.alayout!=='same'?q.alayout:(q.layout||'auto'),side=!!img&&(lay==='side'||(lay==='auto'&&!!ar&&ar<.85));
   const clip=q.audio?PLAY:(r.type==='music'?'<p class="note">No clip added yet</p>':'');
   const pts=+q.points===1?'':` · ${fmt(+q.points)} points`,title=(q.title||'').trim();
   const qnc=qnColour(r);
@@ -600,7 +612,7 @@ function renderBuild(){
     <div class="hrow"><label>Text colour<input type="color" id="qcolor" value="${S.qcolor||'#ffffff'}"></label><label>Text size<select id="qsize">${QSIZES.map(([v,l])=>`<option value="${v}"${(S.qsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     ${S.qcolor?'<button data-act="qcreset">Go back to the original colours</button>':'<p class="hint2">Question text is white, or dark on light panels, until you pick a colour. The font and size also apply to the answer.</p>'}`;
   $('#hfont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${(S.font||'festive')===k?' selected':''}>${f[0]}</option>`).join('');
-  $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background picture');
+  $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background picture')+lowNote(S.titleBg,'bg');
   $('#rounds').innerHTML=S.rounds.map((r,ri)=>`<section class="rnd th-${r.theme} ${ri===sel.r?'on':''}">
     <div class="rh"><span class="num">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name">${r.type==='music'?'<span class="rtag">Music</span>':''}<span class="rdone" data-rdone="${ri}">${rdoneHTML(r)}</span></div>
     <div class="ropts">
@@ -609,7 +621,7 @@ function renderBuild(){
       <label>Answers<select data-r="${ri}" data-rf="reveal"><option value="each"${r.reveal==='each'?' selected':''}>After each</option><option value="end"${r.reveal==='end'?' selected':''}>End of round</option></select></label>
       <label>Pictures<select data-r="${ri}" data-rf="pstyle">${Object.entries(PSTYLES).map(([k,v])=>`<option value="${k}"${(r.pstyle||'white')===k?' selected':''}>${v}</option>`).join('')}</select></label>
     </div>
-    ${bgRow(r.bg,r.shade,r.box,`data-r="${ri}"`,'Background picture for this round')}
+    ${bgRow(r.bg,r.shade,r.box,`data-r="${ri}"`,'Background picture for this round')}${lowNote(r.bg,'bg')}
     <ol>${r.questions.map((q,qi)=>`<li><button class="qb ${ri===sel.r&&qi===sel.q?'on':''}" data-act="sel" data-r="${ri}" data-q="${qi}">${qLabel(q,qi,r,ri)}</button></li>`).join('')}</ol>
     <button class="add" data-act="addq" data-r="${ri}">Add question</button>
     <div class="racts"><button data-act="rup" data-r="${ri}"${ri?'':' disabled'}>Move up</button><button data-act="rdown" data-r="${ri}"${ri<S.rounds.length-1?'':' disabled'}>Move down</button><button class="del" data-act="delr" data-r="${ri}"${S.rounds.length>1?'':' disabled title="A quiz needs at least one round"'}>Delete round</button></div>
@@ -661,11 +673,13 @@ function renderEditor(){
   <section class="card2 d-blue"><h3>Pictures</h3>
     <div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Question picture, shown under the question, or beside it if it's tall</b>
       <span class="file">${q.image?'Change picture':'Add a picture'}<input type="file" accept="image/*" data-up="image"></span>
-      ${q.image?'<button data-act="rmimg">Remove picture</button>':''}</div>
+      ${q.image?'<button data-act="rmimg">Remove picture</button>':''}${lowNote(q.image)}</div>
     <div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Answer picture (optional), replaces the question picture when the answer is shown</b>
       <span class="file">${q.ansImage?'Change answer picture':'Add an answer picture'}<input type="file" accept="image/*" data-up="ansImage"></span>
-      ${q.ansImage?'<button data-act="rmans">Remove answer picture</button>':''}</div>
-    ${q.image||q.ansImage?`<label>Picture layout<select data-f="layout">${[['auto','Automatic: beside the question for tall pictures'],['below','Below the question'],['side','Beside the question']].map(([v,l])=>`<option value="${v}"${(q.layout||'auto')===v?' selected':''}>${l}</option>`).join('')}</select></label>`:''}
+      ${q.ansImage?'<button data-act="rmans">Remove answer picture</button>':''}${lowNote(q.ansImage)}</div>
+    ${q.image||q.ansImage?`<div class="two eq"><label>Question slide layout<select data-f="layout">${[['auto','Automatic'],['below','Picture below'],['side','Picture beside']].map(([v,l])=>`<option value="${v}"${(q.layout||'auto')===v?' selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Answer slide layout<select data-f="alayout">${[['same','Same as the question slide'],['auto','Automatic'],['below','Picture below'],['side','Picture beside']].map(([v,l])=>`<option value="${v}"${(q.alayout||'same')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    <p class="hint2">Automatic puts tall pictures beside the text and wide ones below it. Answer slides have less room because of the answer, so a wide picture often looks bigger beside the text there.</p>`:''}
   </section>
   <section class="card2 d-gold"><h3>${music?'Music clip':'Sound clip (optional)'}</h3>
     <div class="mrow2"><span class="file">${q.audio?'Change clip':'Add an audio file'}<input type="file" accept="audio/*" data-up="audio"></span>
@@ -876,11 +890,14 @@ function checkQuiz(){
     r.questions.forEach((q,qi)=>{const at=`${rn}, question ${qi+1}`,g={r:ri,q:qi};
       qProblems(r,q).forEach(t=>fix.push({t:`${at}: ${t}`,...g}));
       if(!q.done){unfin++;if(!firstUn)firstUn=g}
+      [['image','picture'],['ansImage','answer picture']].forEach(([f,n])=>{const px=lowRes(q[f]);if(px)look.push({t:`${at}: the ${n} is small (${px[0]} × ${px[1]} pixels) and may look blurry on the TV`,...g})});
       if(!(+q.points>0))look.push({t:`${at} is worth 0 points`,...g});
     });
     if(!r.bg)look.push({t:`${rn} has no background picture`,r:ri});
+    else if(lowRes(r.bg,'bg')){const px=lowRes(r.bg,'bg');look.push({t:`${rn}: the background picture is small (${px[0]} × ${px[1]} pixels) and may look blurry on the TV`,r:ri})}
     else if(mediaReady&&!media.has(r.bg))fix.push({t:`${rn}: the background picture has gone missing. Add it again`,r:ri});
   });
+  {const px=lowRes(S.titleBg,'bg');if(px)look.push({t:`The welcome slide background is small (${px[0]} × ${px[1]} pixels) and may look blurry on the TV`,tab:'settings'})}
   if(unfin)look.push({t:`${pl(unfin,'question')} ${unfin===1?"isn't":"aren't"} marked finished yet`,...firstUn});
   const nm=S.teams.map(t=>t.name.trim().toLowerCase()),named=nm.filter(Boolean);
   if(!S.teams.length)fix.push({t:'There are no teams',tab:'teams'});
@@ -895,7 +912,7 @@ function checkQuiz(){
 function updCheck(){const b=$('#chkn');if(!b||AUD)return;const n=checkQuiz().fix.length;b.textContent=n||'✓';b.parentElement.classList.toggle('ok',!n);b.parentElement.title=n?`${pl(n,'thing')} to fix before you present`:'Nothing to fix'}
 function openCheck(then=null){
   const {fix,look}=checkQuiz();chkItems=[...fix,...look];chkThen=then;
-  const where=x=>x.tab==='teams'?'Teams tab':x.q!=null?'Open question':'Open round';
+  const where=x=>x.tab==='settings'?'Quiz settings':x.tab==='teams'?'Teams tab':x.q!=null?'Open question':'Open round';
   const list=(arr,off,cls,title)=>arr.length?`<section><h3 class="${cls}"><i></i>${title} (${arr.length})</h3><ul>${arr.map((x,i)=>`<li><button data-act="chkgo" data-i="${off+i}">${x.t}<span>${where(x)} →</span></button></li>`).join('')}</ul></section>`:'';
   $('#chklist').innerHTML=(fix.length||look.length)?list(fix,0,'fx','Needs fixing')+list(look,fix.length,'lk','Worth a look'):'<p class="allok">✓ Everything looks ready.</p>';
   $('#chktitle').textContent=then&&fix.length?'Before you start…':'Quiz check';
@@ -1025,7 +1042,7 @@ document.addEventListener('change',e=>{
   if(el.tagName==='SELECT'&&d.rf){S.rounds[+d.r][d.rf]=el.value;sel={r:+d.r,q:Math.min(Math.max(sel.r===+d.r?sel.q:0,0),S.rounds[+d.r].questions.length-1)};save();renderBuild();return}
   if('box' in d){if(d.t)S.titleBox=el.value;else S.rounds[+d.r].box=el.value;save();refreshPreview();return}
   if(d.up){upload(d.up,el.files[0]);return}
-  if('bgup' in d&&el.files[0]){const f=el.files[0],id=uid();putMedia(id,f).then(()=>{if(d.t){S.titleBg=id;toast('Shown on the welcome and winner slides')}else{S.rounds[+d.r].bg=id;sel={r:+d.r,q:0}}save();renderBuild();fillAccents()});return}
+  if('bgup' in d&&el.files[0]){const f=el.files[0],id=uid();putMedia(id,f).then(()=>{if(d.t){S.titleBg=id;toast('Shown on the welcome and winner slides')}else{S.rounds[+d.r].bg=id;sel={r:+d.r,q:0}}save();renderBuild();fillAccents();fillRatios()});return}
   if(el.id==='importer'){importQuiz(el.files[0]);el.value='';return}
   if(el.id==='hfont'){S.font=el.value;save();applyFont();return}
   if(el.id==='qfont'){S.qfont=el.value;save();applyFont();showSign('q');return}
