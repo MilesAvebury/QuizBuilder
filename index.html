@@ -77,6 +77,14 @@ h2,h3{margin:0}
 .qb:hover{background:var(--soft)!important}
 .qb{display:flex;align-items:center;gap:10px}.qbt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .qst{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;line-height:1;border:1.5px solid var(--bline);color:#fff}
+.grip{flex:none;margin-inline-start:auto;color:var(--mut);opacity:0;font-size:15px;letter-spacing:-1px;transition:opacity .15s}.qb:hover .grip{opacity:.7}
+#rounds .rh .num{cursor:grab;touch-action:none}
+body.dragnow,body.dragnow *{cursor:grabbing!important;user-select:none!important}
+#rounds li.dragsrc .qb{opacity:.3}#rounds .rnd.dragsrc{opacity:.4}
+.dragghost{position:fixed;left:0;top:0;z-index:300;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:42px;border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.28),0 0 0 1.5px var(--bline);white-space:nowrap;overflow:hidden}
+.dragghost .grip{opacity:.7}.dragghost small{color:var(--mut);font-weight:500;margin-inline-start:6px}
+.dragghost.nodrop{opacity:.55}.dragghost .num{width:30px;height:30px;border-radius:8px;color:#fff;display:grid;place-items:center;font-size:14px}
+#dropline{position:fixed;z-index:301;height:4px;margin-top:-2px;border-radius:4px;background:#2f9e6e;box-shadow:0 0 0 3px color-mix(in srgb,#2f9e6e 25%,transparent);pointer-events:none}
 .qst{cursor:pointer;transition:transform .1s,box-shadow .1s}.qst:hover{transform:scale(1.15);box-shadow:0 0 0 3px color-mix(in srgb,#2f9e6e 30%,transparent)}
 .qst.ok{background:#2f9e6e;border-color:#2f9e6e}.qst.warn{background:#e0a020;border-color:#e0a020;color:#2a1a00}
 .rdone{flex:none;margin-inline-start:auto}.rdone b{font-size:12px;font-weight:650;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}.rdone b.all{background:color-mix(in srgb,#2f9e6e 18%,transparent);color:#2f9e6e}
@@ -614,7 +622,7 @@ function renderBuild(){
   $('#hfont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${(S.font||'festive')===k?' selected':''}>${f[0]}</option>`).join('');
   $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background picture')+lowNote(S.titleBg,'bg');
   $('#rounds').innerHTML=S.rounds.map((r,ri)=>`<section class="rnd th-${r.theme} ${ri===sel.r?'on':''}">
-    <div class="rh"><span class="num">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name">${r.type==='music'?'<span class="rtag">Music</span>':''}<span class="rdone" data-rdone="${ri}">${rdoneHTML(r)}</span></div>
+    <div class="rh"><span class="num" title="Drag to move this round">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name">${r.type==='music'?'<span class="rtag">Music</span>':''}<span class="rdone" data-rdone="${ri}">${rdoneHTML(r)}</span></div>
     <div class="ropts">
       <label>Type<select data-r="${ri}" data-rf="type"><option value="standard"${r.type==='standard'?' selected':''}>Standard</option><option value="music"${r.type==='music'?' selected':''}>Music</option></select></label>
       <label>Colour<select data-r="${ri}" data-rf="theme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${r.theme===k?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -644,7 +652,7 @@ const qStatus=(r,q)=>!q.done?'todo':qProblems(r,q).length?'warn':'ok';
 const STMARK={ok:['✓','Finished'],warn:['!','Marked finished, but something is missing'],todo:['','Not finished yet']};
 const doneCount=r=>r.questions.filter(q=>qStatus(r,q)==='ok').length;
 const qLabel=(q,qi,r,ri)=>{const st=qStatus(r,q),tip=st==='warn'?`Marked finished, but: ${qProblems(r,q).join('; ')}`:STMARK[st][1];
-  return `<i class="qst ${st}" data-act="tick" data-r="${ri}" data-q="${qi}" role="checkbox" aria-checked="${!!q.done}" title="${esc(tip)} (click to ${q.done?'untick':'tick'})" aria-label="${esc(tip)}">${STMARK[st][0]}</i><span class="qbt">${qi+1}. ${q.audio?'♪ ':''}${esc((q.title||'').trim()||q.text)||'New question'}</span>`};
+  return `<i class="qst ${st}" data-act="tick" data-r="${ri}" data-q="${qi}" role="checkbox" aria-checked="${!!q.done}" title="${esc(tip)} (click to ${q.done?'untick':'tick'})" aria-label="${esc(tip)}">${STMARK[st][0]}</i><span class="qbt">${qi+1}. ${q.audio?'♪ ':''}${esc((q.title||'').trim()||q.text)||'New question'}</span><span class="grip" aria-hidden="true">⠿</span>`};
 const curQ=()=>S.rounds[sel.r]?.questions[sel.q];
 function pviewHTML(){
   const r=S.rounds[sel.r];
@@ -968,6 +976,81 @@ async function upload(kind,file){
 }
 
 /* events */
+/* drag and drop in the rounds list: questions (within and between rounds) and whole rounds */
+let drag=null,dragEnded=false;
+const sideCol=()=>$('#rounds').closest('.side')||$('#rounds');
+document.addEventListener('pointerdown',e=>{
+  if(e.button!==0||mode!=='build'||drag)return;
+  const qb=e.target.closest('#rounds .qb'),num=!qb&&e.target.closest('#rounds .rh .num');
+  if(!qb&&!num)return;
+  const cards=$$('#rounds .rnd');
+  if(qb)drag={kind:'q',r:+qb.dataset.r,q:+qb.dataset.q,src:qb.closest('li'),from:qb};
+  else{const c=num.closest('.rnd');drag={kind:'r',r:cards.indexOf(c),src:c,from:num};e.preventDefault()}
+  Object.assign(drag,{x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,on:false,to:null});
+});
+function dragStart(){
+  const d=drag;d.on=true;document.body.classList.add('dragnow');d.src.classList.add('dragsrc');
+  const g=document.createElement('div');g.className='dragghost';
+  if(d.kind==='q'){g.innerHTML=d.from.innerHTML;g.style.width=d.from.getBoundingClientRect().width+'px'}
+  else{const r=S.rounds[d.r];g.innerHTML=`<span class="num" style="background:${getComputedStyle(d.from).backgroundColor}">${d.r+1}</span><span>${esc(r.name||'Round '+(d.r+1))}</span><small>${pl(r.questions.length,'question')}</small>`}
+  document.body.append(g);d.ghost=g;
+  const ln=document.createElement('div');ln.id='dropline';ln.hidden=true;document.body.append(ln);d.line=ln;
+  const b=d.from.getBoundingClientRect();d.ox=d.x-b.left;d.oy=d.y-b.top;
+  const tick=()=>{if(!drag||!drag.on)return;const sc=sideCol(),sb=sc.getBoundingClientRect(),edge=60;
+    let v=0;if(drag.py<sb.top+edge)v=-Math.ceil((sb.top+edge-drag.py)/4);else if(drag.py>sb.bottom-edge)v=Math.ceil((drag.py-(sb.bottom-edge))/4);
+    if(v){sc.scrollTop+=v;dragFind()}drag.raf=requestAnimationFrame(tick)};
+  d.raf=requestAnimationFrame(tick);
+}
+function dragFind(){
+  const d=drag,y=d.py,cards=$$('#rounds .rnd'),ln=d.line;let to=null,ly=0,lx=0,lw=0;
+  if(d.kind==='q'){
+    let ri=cards.findIndex(c=>y<c.getBoundingClientRect().bottom+8);if(ri<0)ri=cards.length-1;
+    const card=cards[ri],lis=[...card.querySelectorAll('ol>li')],olb=card.querySelector('ol').getBoundingClientRect();
+    let i=lis.findIndex(li=>{const b=li.getBoundingClientRect();return y<b.top+b.height/2});if(i<0)i=lis.length;
+    if(!lis.length)ly=card.querySelector('[data-act=addq]').getBoundingClientRect().top-5;
+    else if(i<lis.length)ly=lis[i].getBoundingClientRect().top-3;else ly=lis[lis.length-1].getBoundingClientRect().bottom+1;
+    lx=olb.left;lw=olb.width;
+    const same=ri===d.r,noop=same&&(i===d.q||i===d.q+1),empties=!same&&S.rounds[d.r].questions.length<2;
+    if(!noop&&!empties)to={r:ri,i};
+    d.ghost.classList.toggle('nodrop',empties);
+  }else{
+    let i=cards.findIndex(c=>{const b=c.getBoundingClientRect();return y<b.top+b.height/2});if(i<0)i=cards.length;
+    const ref=cards[Math.min(i,cards.length-1)].getBoundingClientRect();
+    ly=i<cards.length?ref.top-10:ref.bottom+6;lx=ref.left;lw=ref.width;
+    if(i!==d.r&&i!==d.r+1)to={i};
+  }
+  d.to=to;ln.hidden=!to;if(to)Object.assign(ln.style,{top:ly+'px',left:lx+'px',width:lw+'px'});
+}
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;drag.px=e.clientX;drag.py=e.clientY;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;dragStart()}
+  e.preventDefault();
+  drag.ghost.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(-1.5deg)`;
+  dragFind();
+});
+function dragStop(){
+  const d=drag;drag=null;if(!d||!d.on)return d;
+  cancelAnimationFrame(d.raf);d.ghost.remove();d.line.remove();d.src.classList.remove('dragsrc');document.body.classList.remove('dragnow');
+  dragEnded=true;setTimeout(()=>dragEnded=false,60);return d;
+}
+document.addEventListener('pointerup',()=>{
+  const d=dragStop();if(!d||!d.on||!d.to)return;
+  const selQ=S.rounds[sel.r]?.questions[sel.q],selR=S.rounds[sel.r];
+  if(d.kind==='q'){
+    snap(`Question ${d.q+1} moved`);
+    const [q]=S.rounds[d.r].questions.splice(d.q,1);let i=d.to.i;if(d.to.r===d.r&&i>d.q)i--;
+    S.rounds[d.to.r].questions.splice(i,0,q);
+    S.rounds.forEach((r,ri)=>{const qi=r.questions.indexOf(selQ);if(qi>=0)sel={r:ri,q:qi}});
+  }else{
+    snap(`Round ${d.r+1} moved`);
+    const [r]=S.rounds.splice(d.r,1);let i=d.to.i;if(i>d.r)i--;S.rounds.splice(i,0,r);
+    sel.r=S.rounds.indexOf(selR);
+  }
+  save();renderBuild();
+});
+document.addEventListener('pointercancel',dragStop);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag?.on){e.preventDefault();dragStop()}},true);
+window.addEventListener('click',e=>{if(dragEnded){e.stopPropagation();e.preventDefault();dragEnded=false}},true);
 document.addEventListener('click',e=>{
   const tab=e.target.closest('[data-tab]');if(tab){setTab(tab.dataset.tab);return}
   const b=e.target.closest('[data-act]');if(!b)return;
