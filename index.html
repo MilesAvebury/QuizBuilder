@@ -89,6 +89,19 @@ body.dragnow,body.dragnow *{cursor:grabbing!important;user-select:none!important
 .qst.ok{background:#2f9e6e;border-color:#2f9e6e}.qst.warn{background:#e0a020;border-color:#e0a020;color:#2a1a00}
 .rdone{flex:none;margin-inline-start:auto}.rdone b{font-size:12px;font-weight:650;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}.rdone b.all{background:color-mix(in srgb,#2f9e6e 18%,transparent);color:#2f9e6e}
 .fin{padding-top:4px}.two.eq{grid-template-columns:1fr 1fr}
+.ytrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.ytbadge{flex:none;font-size:12px;font-weight:700;color:#fff;background:#d4202a;border-radius:6px;padding:3px 8px}
+.yttitle{flex:1 1 180px;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow2 .ytlink{flex:1 1 100%}
+#pres:not([hidden])~#ytdock{bottom:96px}.ytlink input{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.ytbad{margin:0;font-size:13px;color:#c0392b}
+.yterr{color:#b3261e;background:color-mix(in srgb,#d4202a 12%,transparent)}
+#ytdock{position:fixed;right:20px;bottom:20px;z-index:400;width:320px;border-radius:12px;overflow:hidden;background:#111;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.4);transition:transform .25s,opacity .25s}
+#ytdock:not(.on){transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}
+#ytdock .ythd{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px;font:600 13px/1 Inter,system-ui,sans-serif}
+#ytdock .ythd button{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:6px;font-size:18px;color:#ccc}
+#ytdock .ythd button:hover{background:#333;color:#fff}
+#ytdock .ytframe{height:200px}#ytdock iframe{display:block;width:100%;height:100%;border:0}
 .lowres{flex:1 1 100%;margin:0;font-size:13px;font-weight:500;color:#b07800;background:color-mix(in srgb,#e0a020 14%,transparent);border-radius:8px;padding:8px 12px}
 .finwarn{margin:0;font-size:13px;font-weight:500;color:#b07800;background:color-mix(in srgb,#e0a020 14%,transparent);border-radius:8px;padding:8px 12px}
 .qb.on,.qb.on:hover{background:color-mix(in srgb,var(--tc) 20%,var(--card))!important;font-weight:600;box-shadow:inset 4px 0 0 var(--tc)}
@@ -568,7 +581,7 @@ function qSlide(ri,qi,showAns,tag='',qo=null){
   const r=S.rounds[ri],q=qo||r.questions[qi];
   const pic=(showAns&&q.ansImage)||q.image,img=pic&&media.get(pic);
   const ar=pic&&S.ar?.[pic],lay=showAns&&q.alayout&&q.alayout!=='same'?q.alayout:(q.layout||'auto'),side=!!img&&(lay==='side'||(lay==='auto'&&!!ar&&ar<.85));
-  const clip=q.audio?PLAY:(r.type==='music'?'<p class="note">No clip added yet</p>':'');
+  const clip=q.audio||q.yt?PLAY:(r.type==='music'?'<p class="note">No clip added yet</p>':'');
   const pts=+q.points===1?'':` · ${fmt(+q.points)} points`,title=(q.title||'').trim();
   const qnc=qnColour(r);
   const card=`<div class="card${qnc?' qnc':''}"${qnc?` style="--qnc:${qnc}"`:''}>${q.hideText?`<p class="kick">Round ${ri+1}${title?` · Question ${qi+1}`:''}${pts}${tag}</p><h2 class="qn">${title?esc(title):`Question ${qi+1}`}</h2>`:`<p class="kick">Round ${ri+1} · Question ${qi+1}${pts}${tag}</p><p class="qtext ${q.text.length>110?'long':''}">${q.text?esc(q.text):'<span class="ph">Type your question</span>'}</p>`}</div>`;
@@ -644,7 +657,8 @@ function qProblems(r,q){
   const out=[];
   if(!q.text.trim())out.push('no question written');
   if(!String(q.answer??'').trim())out.push('no answer written');
-  if(r.type==='music'&&!q.audio)out.push('no sound clip, and this is a music round');
+  if(r.type==='music'&&!q.audio&&!q.yt)out.push('no sound clip, and this is a music round');
+  if(q.yt&&q.ytErr)out.push(ytErrText(q.ytErr).replace(/\.$/,'').replace(/^This/,'the'));
   if(mediaReady)[['image','picture'],['ansImage','answer picture'],['audio','sound clip']].forEach(([f,n])=>{if(q[f]&&!media.has(q[f]))out.push(`the ${n} has gone missing. Add it again`)});
   return out;
 }
@@ -652,7 +666,7 @@ const qStatus=(r,q)=>!q.done?'todo':qProblems(r,q).length?'warn':'ok';
 const STMARK={ok:['✓','Finished'],warn:['!','Marked finished, but something is missing'],todo:['','Not finished yet']};
 const doneCount=r=>r.questions.filter(q=>qStatus(r,q)==='ok').length;
 const qLabel=(q,qi,r,ri)=>{const st=qStatus(r,q),tip=st==='warn'?`Marked finished, but: ${qProblems(r,q).join('; ')}`:STMARK[st][1];
-  return `<i class="qst ${st}" data-act="tick" data-r="${ri}" data-q="${qi}" role="checkbox" aria-checked="${!!q.done}" title="${esc(tip)} (click to ${q.done?'untick':'tick'})" aria-label="${esc(tip)}">${STMARK[st][0]}</i><span class="qbt">${qi+1}. ${q.audio?'♪ ':''}${esc((q.title||'').trim()||q.text)||'New question'}</span><span class="grip" aria-hidden="true">⠿</span>`};
+  return `<i class="qst ${st}" data-act="tick" data-r="${ri}" data-q="${qi}" role="checkbox" aria-checked="${!!q.done}" title="${esc(tip)} (click to ${q.done?'untick':'tick'})" aria-label="${esc(tip)}">${STMARK[st][0]}</i><span class="qbt">${qi+1}. ${q.audio||q.yt?'♪ ':''}${esc((q.title||'').trim()||q.text)||'New question'}</span><span class="grip" aria-hidden="true">⠿</span>`};
 const curQ=()=>S.rounds[sel.r]?.questions[sel.q];
 function pviewHTML(){
   const r=S.rounds[sel.r];
@@ -662,6 +676,7 @@ function pviewHTML(){
   <p class="pinfo">Round ${sel.r+1}: ${esc(r.name)} · question ${sel.q+1} of ${r.questions.length} · ${THEMES[r.theme]}${r.bg?' with your background picture':''}</p>`;
 }
 function renderEditor(){
+  {const q=curQ();if(q?.yt&&location.protocol!=='file:')ytPrep(q)}
   const r=S.rounds[sel.r],q=curQ();
   if(!q){$('#editor').innerHTML=`<div class="empty">This round has no questions yet. Use “Add question” to start.</div>`;$('#pview').innerHTML='';return}
   const music=r.type==='music';
@@ -690,11 +705,15 @@ function renderEditor(){
     <p class="hint2">Automatic puts tall pictures beside the text and wide ones below it. Answer slides have less room because of the answer, so a wide picture often looks bigger beside the text there.</p>`:''}
   </section>
   <section class="card2 d-gold"><h3>${music?'Music clip':'Sound clip (optional)'}</h3>
-    <div class="mrow2"><span class="file">${q.audio?'Change clip':'Add an audio file'}<input type="file" accept="audio/*" data-up="audio"></span>
-      ${q.audio?`<button data-act="rmaudio">Remove clip</button>
-      <label>Start at (seconds)<input type="number" min="0" step="1" data-f="start" value="${q.start||0}"></label>
+    ${q.yt?`<div class="ytrow"><span class="ytbadge">YouTube</span><span class="yttitle">${esc(q.ytTitle||'YouTube video')}</span><button data-act="play">Play / pause</button><button data-act="rmaudio">Remove clip</button></div>
+      ${q.ytErr?`<p class="finwarn yterr">${esc(ytErrText(q.ytErr))}</p>`:''}`:''}
+    <div class="mrow2">${q.yt?'':`<span class="file">${q.audio?'Change clip':'Add an audio file'}<input type="file" accept="audio/*" data-up="audio"></span>`}
+      ${q.audio?`<button data-act="rmaudio">Remove clip</button>`:''}
+      <label class="ytlink">${q.yt?'YouTube link':q.audio?'Or use a YouTube link instead':'Or paste a YouTube link'}<input data-yt value="${esc(q.ytUrl||'')}" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false" autocomplete="off"></label>
+      ${q.audio||q.yt?`<label>Start at (m:ss)<input inputmode="numeric" data-f="start" value="${mss(q.start)}" placeholder="0:00"></label>
       <label>Play for (seconds, 0 = all)<input type="number" min="0" step="1" data-f="dur" value="${q.dur||0}"></label>`:''}</div>
-    <p class="hint">${q.audio?'Press the gold button on the preview slide to test it.':'MP3, M4A or WAV files from your Mac all work. The clip is kept in this browser.'}</p>
+    <p class="ytbad" hidden>That doesn't look like a YouTube link. Copy the address from the video's page, or use Share → Copy link.</p>
+    <p class="hint">${q.yt?(location.protocol==='file:'?"YouTube clips only play on the website version of the quiz, not in a downloaded copy.":"Only the sound plays during the quiz. While it plays, YouTube's small player appears in the corner of your laptop screen, not on the TV in presenter view."):q.audio?'Press the gold button on the preview slide to test it.':'MP3, M4A or WAV files from your Mac all work, or paste a link to a YouTube video. Uploaded clips are kept in this browser; YouTube clips need internet on the night.'}</p>
   </section>
   <div class="qact">
     <button data-act="up">Move up</button><button data-act="down">Move down</button>
@@ -765,7 +784,7 @@ function notesHTML(s){
     case 'q':{const q=r.questions[s.qi];return `<p class="nl">Round ${s.ri+1} · Question ${s.qi+1}${(q.title||'').trim()?' · '+esc(q.title.trim()):''}${s.ans?' · answer slide':''}${q.hideText?'<span class="tag">Question hidden on TV</span>':''}</p>
       <p class="pq">${esc(q.text)||'<span class="pm">No question written</span>'}</p>
       <p class="nl">Answer${revealed||s.ans?' (showing on TV)':''}</p><p class="na">${esc(q.answer)||'No answer written'}</p>
-      ${q.audio?`<div class="prow"><button data-act="play" style="width:auto;padding:0 18px">Play / pause clip</button><span class="pm">${q.start?'from '+q.start+'s':''}${q.dur?' for '+q.dur+'s':''}</span></div>`:''}
+      ${q.audio||q.yt?`<div class="prow"><button data-act="play" style="width:auto;padding:0 18px">Play / pause clip</button><span class="pm">${q.yt?'YouTube · ':''}${q.start?'from '+mss(q.start):''}${q.dur?' for '+q.dur+'s':''}</span></div>`:''}
       ${q.notes?`<p class="nl">Your notes</p><p class="pnote">${esc(q.notes)}</p>`:''}
       <p class="nl">${fmt(+q.points)} point${+q.points===1?'':'s'}</p>`}
     case 'mark':return `<p class="nl">Round ${s.ri+1} · ${esc(r.name)} · the TV shows a holding slide, not the scores</p><p class="pq">Enter the scores</p>${S.teams.map(t=>`<div class="prow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button>${S.jokers?jkBtn(t,s.ri):''}</div>`).join('')}${S.jokers?'<p class="pm">A joker doubles the score you enter.</p>':''}`;
@@ -795,7 +814,7 @@ function renderShow(){
 }
 const jumpIdx=()=>{let j=0;deck.forEach((s,i)=>{if(i<=pos&&(s.k==='title'||s.k==='round'||s.k==='final'))j=i});return j};
 function fillJump(){$('#jump').innerHTML=$('#pjump').innerHTML=deck.map((s,i)=>s.k==='title'?`<option value="${i}">Start</option>`:s.k==='round'?`<option value="${i}">Round ${s.ri+1}: ${esc(S.rounds[s.ri].name)}</option>`:s.k==='final'?`<option value="${i}">Final result</option>`:'').join('')}
-function go(n){stopAudio();pos=Math.max(0,Math.min(deck.length-1,n));revealed=false;renderShow()}
+function go(n){stopAudio();pos=Math.max(0,Math.min(deck.length-1,n));revealed=false;renderShow();const q=activeQ();if(q?.yt)ytPrep(q)}
 function next(){const s=deck[pos];if(canReveal(s)&&!revealed){revealed=true;renderShow();return}if(pos<deck.length-1)go(pos+1)}
 function prev(){if(revealed&&deck[pos].k!=='final'){revealed=false;renderShow();return}go(pos-1)}
 function startShow(){
@@ -825,7 +844,7 @@ function sendInit(){
     aud.postMessage({t:'init',S:JSON.parse(JSON.stringify(S)),media:Object.fromEntries(m)},'*');sync();
   });
 }
-function sync(){if(mode==='pres'&&aud&&!aud.closed)aud.postMessage({t:'state',pos,rev:revealed,scores:S.scores,joker:S.joker||{},aplay:!player.paused},'*')}
+function sync(){if(mode==='pres'&&aud&&!aud.closed)aud.postMessage({t:'state',pos,rev:revealed,scores:S.scores,joker:S.joker||{},aplay:!player.paused||ytPlaying},'*')}
 addEventListener('message',e=>{
   const d=e.data||{};
   if(mode==='pres'&&e.source===aud){if(d.t==='ready')sendInit();else if(d.t==='key')key(d.k)}
@@ -861,7 +880,7 @@ player.addEventListener('play',()=>{document.body.classList.add('aplay');sync()}
 ['pause','ended'].forEach(ev=>player.addEventListener(ev,()=>{document.body.classList.remove('aplay');sync()}));
 function activeQ(){if(mode==='show'||mode==='pres'){const s=deck[pos];return s.k==='q'?S.rounds[s.ri].questions[s.qi]:null}return curQ()}
 function toggleAudio(){
-  const q=activeQ();if(!q||!q.audio)return;
+  const q=activeQ();if(!q)return;if(q.yt){ytToggle(q);return}if(!q.audio)return;
   const url=media.get(q.audio);if(!url){toast('This clip is not saved in this browser. Add it again.');return}
   if(!player.paused&&playingId===q.id){player.pause();return}
   const st=+q.start||0;
@@ -871,7 +890,65 @@ function toggleAudio(){
   const run=()=>{player.currentTime=from;player.play().catch(()=>toast('Could not play this clip'))};
   if(player.readyState>=1)run();else player.addEventListener('loadedmetadata',run,{once:true});
 }
-function stopAudio(){player.pause();playingId=null}
+function stopAudio(){player.pause();playingId=null;ytStop()}
+const mss=t=>{t=Math.round(+t||0);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+const parseT=v=>{v=String(v).trim();if(!v)return 0;const p=v.split(':').map(x=>+x||0);return Math.max(0,p.reduce((a,x)=>a*60+x,0))};
+
+/* YouTube clips: played by YouTube's own player, which appears small in the corner of the laptop screen while a clip plays */
+const ytId=u=>{u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;
+  try{const x=new URL(/^https?:/i.test(u)?u:'https://'+u),h=x.hostname.replace(/^(www|m|music)\./,'');
+    if(h==='youtu.be'){const m=x.pathname.match(/^\/([\w-]{11})/);return m?m[1]:null}
+    if(h==='youtube.com'||h==='youtube-nocookie.com'){const v=x.searchParams.get('v');if(v&&/^[\w-]{11}$/.test(v))return v;const m=x.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})/);return m?m[1]:null}
+  }catch(e){}return null};
+const ytT=u=>{try{const t=(new URL(/^https?:/i.test(u)?u:'https://'+u).searchParams.get('t')||'');const m=t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0}catch(e){return 0}};
+const ytErrText=c=>c==101||c==150||c==153?(location.protocol==='file:'?"This YouTube video can't play in a downloaded copy of the quiz. It will play on the website version.":"This YouTube video can't be played outside YouTube (its owner has blocked it). Try another upload of the same song."):c==100?"This YouTube video can't be found. It may have been removed or made private.":"This YouTube link doesn't work. Check you copied the whole address.";
+let ytApi=null,ytP=null,yt=null,ytCur=null,ytQ=null,ytPlaying=false,ytStopAt=0,ytTick=0,ytBlockT=0;
+function loadYT(){return ytApi??=new Promise((res,rej)=>{
+  if(window.YT?.Player)return res(window.YT);
+  const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev?.();res(window.YT)};
+  const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytApi=null;sc.remove();rej(new Error('offline'))};document.head.append(sc);
+  setTimeout(()=>rej(new Error('timeout')),15000);
+})}
+function ytPlayer(){return ytP??=loadYT().then(Y=>new Promise(res=>{
+  const o={width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,fs:0,disablekb:1,iv_load_policy:3},events:{onReady:e=>{yt=e.target;res(yt)},onStateChange:ytState,onError:ytError}};
+  if(location.protocol.startsWith('http'))o.playerVars.origin=location.origin;
+  new Y.Player('ytplayer',o);
+})).catch(e=>{ytP=null;throw e})}
+const ytDock=on=>{$('#ytdock').classList.toggle('on',!!on)};
+function ytState(e){
+  const st=e.data;
+  if(st===1){ytPlaying=true;clearTimeout(ytBlockT);document.body.classList.add('aplay');sync();clearInterval(ytTick);ytTick=setInterval(ytWatch,200)}
+  else if(st===0||st===2||st===5){if(ytPlaying){ytPlaying=false;document.body.classList.remove('aplay');sync()}clearInterval(ytTick);yt?.setVolume(100)}
+  if((st===5||st===1)&&ytQ){let ch=false;if(ytQ.ytErr){delete ytQ.ytErr;ch=true}
+    const ti=yt?.getVideoData?.().title;if(ti&&ti!==ytQ.ytTitle){ytQ.ytTitle=ti;ch=true}
+    if(ch){save();if(mode==='build')renderBuild()}}
+}
+function ytError(e){
+  clearTimeout(ytBlockT);ytPlaying=false;document.body.classList.remove('aplay');sync();
+  if(ytQ&&ytQ.ytErr!==e.data){ytQ.ytErr=e.data;save()}
+  if(mode==='build')renderBuild();else toast(ytErrText(e.data));
+}
+function ytWatch(){
+  if(!yt||!ytStopAt)return;const t=yt.getCurrentTime?.()||0,left=ytStopAt-t;
+  if(left<=0){yt.pauseVideo();return}
+  if(left<1.5)yt.setVolume(Math.max(0,Math.round(left/1.5*100)));
+}
+async function ytPrep(q,show){
+  if(AUD||!q?.yt)return;
+  if(show)ytDock(true);
+  try{const p=await ytPlayer();if(ytCur!==q.yt||ytQ?.id!==q.id){ytCur=q.yt;ytQ=q;p.cueVideoById({videoId:q.yt,startSeconds:+q.start||0})}else ytQ=q}
+  catch(e){if(show){ytDock(false);toast("YouTube couldn't load. Check the internet connection.")}}
+}
+async function ytToggle(q){
+  ytDock(true);let p;
+  try{p=await ytPlayer()}catch(e){ytDock(false);toast("YouTube couldn't load. Check the internet connection.");return}
+  if(ytPlaying&&ytQ?.id===q.id){p.pauseVideo();return}
+  const st=+q.start||0;ytStopAt=+q.dur?st+ +q.dur:0;p.setVolume(100);
+  if(ytCur!==q.yt){ytCur=q.yt;ytQ=q;p.loadVideoById({videoId:q.yt,startSeconds:st})}
+  else{ytQ=q;const t=p.getCurrentTime()||0,ps=p.getPlayerState();if(ps===5||ps===0||t<st-.5||(ytStopAt&&t>=ytStopAt-.3))p.seekTo(st,true);p.playVideo()}
+  clearTimeout(ytBlockT);ytBlockT=setTimeout(()=>{if(!ytPlaying&&ytQ?.id===q.id&&!q.ytErr)toast("If the clip hasn't started, click play inside the YouTube box in the corner.")},3000);
+}
+function ytStop(){clearTimeout(ytBlockT);clearInterval(ytTick);if(ytPlaying){yt?.pauseVideo?.();ytPlaying=false;if(player.paused)document.body.classList.remove('aplay');sync()}ytDock(false)}
 
 /* snow and confetti */
 const cv=$('#snow'),cx=cv.getContext('2d');let flakes=[],bits=[],raf=0;
@@ -970,7 +1047,7 @@ async function importQuiz(file){
 async function upload(kind,file){
   const q=curQ();if(!q||!file)return;
   const id=uid();await putMedia(id,file);
-  if(kind==='audio'&&playingId===q.id)stopAudio();
+  if(kind==='audio'){stopAudio();delete q.yt;delete q.ytUrl;delete q.ytTitle;delete q.ytErr}
   q[kind]=id;prevAns=kind==='ansImage'?true:kind==='image'?false:prevAns;save();renderBuild();
   if(kind!=='audio')fillRatios();
 }
@@ -1087,7 +1164,8 @@ document.addEventListener('click',e=>{
     case 'pv':prevAns=b.dataset.v==='1';$('#pview').innerHTML=pviewHTML();break;
     case 'rmans':snap('Answer picture removed');curQ().ansImage=null;save();renderBuild();break;
     case 'rmimg':snap('Picture removed');curQ().image=null;save();renderBuild();break;
-    case 'rmaudio':stopAudio();snap('Sound clip removed');curQ().audio=null;save();renderBuild();break;
+    case 'rmaudio':{stopAudio();snap('Sound clip removed');const q=curQ();q.audio=null;delete q.yt;delete q.ytUrl;delete q.ytTitle;delete q.ytErr;save();renderBuild();break}
+    case 'ythide':stopAudio();break;
     case 'addteam':S.teams.push(team('Team '+(S.teams.length+1)));save();renderTeams();$$('#teamlist input').pop()?.select();break;
     case 'rmteam':confirmClick(b,()=>{snap(`${S.teams.find(t=>t.id===b.dataset.t)?.name||'Team'} removed`);S.teams=S.teams.filter(t=>t.id!==b.dataset.t);save();renderTeams()});break;
     case 'resetscores':confirmClick(b,()=>{snap(S.jokers?'Scores and jokers cleared':'Scores cleared');S.scores={};S.joker={};save();renderTeams()});break;
@@ -1104,9 +1182,14 @@ document.addEventListener('input',e=>{
   if(el.id==='qncolor'){S.qncolor=el.value;save();renderSign();refreshPreview();return}
   if(el.id==='qcolor'){S.qcolor=el.value;save();applyFont();showSign('q');return}
   if(d.w){(S.words??={})[d.w]=el.value;save();showSign(WD[d.w][2]);return}
+  if('yt' in d&&e.type==='input'){const q=curQ(),v=el.value.trim(),id=ytId(v),bad=$('.ytbad');
+    if(bad)bad.hidden=!v||!!id;if(!id||id===q.yt)return;
+    if(q.audio){stopAudio();snap('Sound clip replaced with a YouTube link')}
+    q.audio=null;q.yt=id;q.ytUrl=v;delete q.ytErr;delete q.ytTitle;const t=ytT(v);if(t&&!+q.start)q.start=t;
+    save();renderBuild();ytPrep(q,true);return}
   if(d.f==='done'){curQ().done=el.checked;save();renderBuild();return}
   if(d.f==='show'){curQ().hideText=!el.checked;save();renderEditor();return}
-  if(d.f){const q=curQ();q[d.f]=['points','start','dur'].includes(d.f)?Math.max(0,+el.value||0):el.value;save();if(!['start','dur','notes'].includes(d.f))refreshPreview();return}
+  if(d.f){const q=curQ();q[d.f]=d.f==='start'?parseT(el.value):['points','dur'].includes(d.f)?Math.max(0,+el.value||0):el.value;save();if(!['start','dur','notes'].includes(d.f))refreshPreview();return}
   if('shade' in d){if(d.t)S.titleShade=+el.value;else{S.rounds[+d.r].shade=+el.value}save();refreshPreview();return}
   if(d.rf==='name'){S.rounds[+d.r].name=el.value;save();return}
   if(d.team){S.teams.find(t=>t.id===d.team).name=el.value;save();return}
@@ -1169,5 +1252,6 @@ if(AUD){
 }
 }
 </script>
+<div id="ytdock" aria-label="YouTube clip"><div class="ythd"><span>♪ YouTube clip</span><button data-act="ythide" aria-label="Stop and hide">×</button></div><div class="ytframe"><div id="ytplayer"></div></div></div>
 </body>
 </html>

@@ -17,5 +17,5 @@ Your quiz is saved automatically in **your own browser**, on your own computer. 
 
 - Use **Save quiz file** to download a backup that includes your pictures and clips. Use **Open quiz file** to load one, for example on another computer or for next year.
 - Clearing your browser's site data deletes the saved quiz, so keep a quiz file as a backup.
-- A copy of the app from before the quiz check, jokers and undo were added stays online at [/backup/](https://milesavebury.github.io/QuizBuilder/backup/) in case it is ever needed. It opens the same saved quiz.
+- A copy of the app from before YouTube sound clips were added stays online at [/backup/](https://milesavebury.github.io/QuizBuilder/backup/) in case it is ever needed. It opens the same saved quiz.
 - **Don't add quiz files to this repository.** Everything here is public, answers included.
