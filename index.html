@@ -266,6 +266,9 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .pside{display:grid;gap:16px}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
 .pq{font-size:24px;line-height:1.3;font-weight:600;margin:0;white-space:pre-line}
+.pansb{display:grid;gap:6px;align-content:start}.plab{font-size:14px;font-weight:500;color:var(--mut)}
+.pansrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pansth{height:48px;width:auto;max-width:90px;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px var(--bline)}
+.pansimg{display:block;max-width:100%;max-height:180px;border-radius:8px;margin-top:4px}
 .na{font-size:26px;line-height:1.25;font-weight:700;margin:0;color:#f3c34b}
 .nl{font-size:12px;font-weight:500;color:var(--mut);margin:0}
 .pm{margin:0;color:var(--mut)}
@@ -587,13 +590,14 @@ const PICQ='Who or what is this?';
 const qText=(r,q)=>q.text.trim()?q.text:(r?.type==='music'?MUSICQ:r?.type==='picture'?PICQ:'');
 function qSlide(ri,qi,showAns,tag='',qo=null){
   const r=S.rounds[ri],q=qo||r.questions[qi];
+  if(showAns&&r.type==='picture'&&!/answer/i.test(tag))tag+=' · Answer';
   const pic=(showAns&&q.ansImage)||q.image,img=pic&&media.get(pic);
   const ar=pic&&S.ar?.[pic],lay=showAns&&q.alayout&&q.alayout!=='same'?q.alayout:(q.layout||'auto'),side=!!img&&(lay==='side'||(lay==='auto'&&!!ar&&ar<.85));
   const clip=(q.audio||q.yt?PLAY:(r.type==='music'?'<p class="note">No clip added yet</p>':''))+(r.type==='picture'&&!img?'<p class="note">No picture added yet</p>':'');
   const pts=+q.points===1?'':` · ${fmt(+q.points)} points`,title=(q.title||'').trim();
   const qnc=qnColour(r);
   const card=`<div class="card${qnc?' qnc':''}"${qnc?` style="--qnc:${qnc}"`:''}>${q.hideText?`<p class="kick">Round ${ri+1}${title?` · Question ${qi+1}`:''}${pts}${tag}</p><h2 class="qn">${title?esc(title):`Question ${qi+1}`}</h2>`:`<p class="kick">Round ${ri+1} · Question ${qi+1}${pts}${tag}</p><p class="qtext ${qText(r,q).length>110?'long':''}">${qText(r,q)?esc(qText(r,q)):'<span class="ph">Type your question</span>'}</p>`}</div>`;
-  const pict=img?`<img class="qimg" src="${img}" alt=""${side&&ar?` style="--ar:${ar}"`:''}>`:'',ans=showAns?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:'';
+  const pict=img?`<img class="qimg" src="${img}" alt=""${side&&ar?` style="--ar:${ar}"`:''}>`:'',ans=showAns&&r.type!=='picture'?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:'';
   const body=side?`<div class="sidetext">${card}${clip}${ans}</div>${pict}`:`${card}${pict}${clip}${ans}`;
   return frame(r.theme,body,'qs'+(r.type==='picture'?' picr':'')+(img?` hasimg${side?' beside':''} ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:''),bgOf(r.bg,r.shade,r.box),false);
 }
@@ -664,7 +668,8 @@ const rdoneHTML=r=>{const n=doneCount(r),t=r.questions.length;return t?`<b class
 function qProblems(r,q){
   const out=[];
   if(!qText(r,q).trim())out.push('no question written');
-  if(!String(q.answer??'').trim())out.push('no answer written');
+  if(r.type==='picture'){if(!q.ansImage)out.push('no answer picture, and this is a picture round')}
+  else if(!String(q.answer??'').trim())out.push('no answer written');
   if(r.type==='music'&&!q.audio&&!q.yt)out.push('no sound clip, and this is a music round');
   if(r.type==='picture'&&!q.image)out.push('no picture, and this is a picture round');
   if(q.yt&&q.ytErr)out.push(ytErrText(q.ytErr).replace(/\.$/,'').replace(/^This/,'the'));
@@ -698,7 +703,8 @@ function renderEditor(){
   <section class="card2 d-red"><h3>Question and answer</h3>
     <label>Question<textarea data-f="text" rows="3" placeholder="${music?MUSICQ:r.type==='picture'?PICQ:'Type your question'}">${esc(q.text)}</textarea></label>${(music||r.type==='picture')&&!q.text.trim()?`<p class="hint2 mq">Left empty, so ${q.hideText?'presenter view shows':'the slide asks'} "${qText(r,q)}". Type here to ask something else.</p>`:''}
     <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question title (and picture). You'll still see the question in presenter view.</small></span></label>
-    <div class="two"><label>Answer<input data-f="answer" value="${esc(q.answer)}"></label>
+    <div class="two">${r.type==='picture'?`<div class="pansb"><span class="plab">Answer picture</span>
+      <div class="pansrow">${q.ansImage&&media.get(q.ansImage)?`<img class="pansth" src="${media.get(q.ansImage)}" alt="">`:''}<span class="file">${q.ansImage?'Change':'Add answer picture'}<input type="file" accept="image/*" data-up="ansImage"></span>${q.ansImage?'<button data-act="rmans">Remove</button>':''}</div>${lowNote(q.ansImage)}</div>`:`<label>Answer<input data-f="answer" value="${esc(q.answer)}"></label>`}
     <label>Points<input type="number" min="0" step="0.5" data-f="points" value="${q.points}"></label></div>
     <label>Presenter notes<textarea data-f="notes" rows="3" placeholder="Only you see these, on your laptop in presenter view. For example: also accept 'Rudi'.">${esc(q.notes||'')}</textarea></label>
   </section>
@@ -706,9 +712,9 @@ function renderEditor(){
     <div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Question picture, shown under the question, or beside it if it's tall</b>
       <span class="file">${q.image?'Change picture':'Add a picture'}<input type="file" accept="image/*" data-up="image"></span>
       ${q.image?'<button data-act="rmimg">Remove picture</button>':''}${lowNote(q.image)}</div>
-    <div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Answer picture (optional), replaces the question picture when the answer is shown</b>
+    ${r.type==='picture'?'':`<div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Answer picture (optional), replaces the question picture when the answer is shown</b>
       <span class="file">${q.ansImage?'Change answer picture':'Add an answer picture'}<input type="file" accept="image/*" data-up="ansImage"></span>
-      ${q.ansImage?'<button data-act="rmans">Remove answer picture</button>':''}${lowNote(q.ansImage)}</div>
+      ${q.ansImage?'<button data-act="rmans">Remove answer picture</button>':''}${lowNote(q.ansImage)}</div>`}
     ${q.image||q.ansImage?`<div class="two eq"><label>Question slide layout<select data-f="layout">${[['auto','Automatic'],['below','Picture below'],['side','Picture beside']].map(([v,l])=>`<option value="${v}"${(q.layout||'auto')===v?' selected':''}>${l}</option>`).join('')}</select></label>
     <label>Answer slide layout<select data-f="alayout">${[['same','Same as the question slide'],['auto','Automatic'],['below','Picture below'],['side','Picture beside']].map(([v,l])=>`<option value="${v}"${(q.alayout||'same')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     <p class="hint2">Automatic puts tall pictures beside the text and wide ones below it. Answer slides have less room because of the answer, so a wide picture often looks bigger beside the text there.</p>`:''}
@@ -792,7 +798,7 @@ function notesHTML(s){
   switch(s.k){
     case 'q':{const q=r.questions[s.qi];return `<p class="nl">Round ${s.ri+1} · Question ${s.qi+1}${(q.title||'').trim()?' · '+esc(q.title.trim()):''}${s.ans?' · answer slide':''}${q.hideText?'<span class="tag">Question hidden on TV</span>':''}</p>
       <p class="pq">${esc(qText(r,q))||'<span class="pm">No question written</span>'}</p>
-      <p class="nl">Answer${revealed||s.ans?' (showing on TV)':''}</p><p class="na">${esc(q.answer)||'No answer written'}</p>
+      <p class="nl">Answer${revealed||s.ans?' (showing on TV)':''}</p>${r.type==='picture'?(q.ansImage&&media.get(q.ansImage)?`<img class="pansimg" src="${media.get(q.ansImage)}" alt="Answer picture">`:'<p class="na">No answer picture added</p>'):`<p class="na">${esc(q.answer)||'No answer written'}</p>`}
       ${q.audio||q.yt?`<div class="prow"><button data-act="play" style="width:auto;padding:0 18px">Play / pause clip</button><span class="pm">${q.yt?'YouTube · ':''}${q.start?'from '+mss(q.start):''}${q.dur?' for '+q.dur+'s':''}</span></div>`:''}
       ${q.notes?`<p class="nl">Your notes</p><p class="pnote">${esc(q.notes)}</p>`:''}
       <p class="nl">${fmt(+q.points)} point${+q.points===1?'':'s'}</p>`}
