@@ -286,6 +286,10 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .hcset .slide h1,.hcset .slide h2{color:var(--hc)!important}
 #spreview .slide button,#spreview .slide input,.tb .slide,.tb .slide *{pointer-events:none}
 .thumbs.q2{grid-template-columns:repeat(2,minmax(0,1fr))}.divs h1{font-size:calc(5.6cqw*var(--hs,1)*var(--hz,1))}.divs .card{display:grid;gap:.5cqw;justify-items:center;text-align:center}.divs .sub{margin:0}
+.sws .in{width:96%;height:54.5cqw;grid-template-rows:auto minmax(0,1fr);gap:.6cqw;align-content:stretch}
+.sws.swsa .in{grid-template-rows:auto minmax(0,1fr) auto}
+.sws .card{padding:.3cqw 1.6cqw!important;justify-self:center}.sws .kick{font-size:1.9cqw;margin:0}
+.sws .qimg{max-height:100%;max-width:100%}.sws .ans{margin:0;justify-self:center}
 .thumbs.q3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .divmark{display:flex;align-items:center;gap:8px;width:100%;min-height:0;padding:6px 12px 2px;background:transparent!important;border:0;box-shadow:none;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--tc);cursor:pointer}
 .divmark::before,.divmark::after{content:'';flex:1 1 12px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--tc) 45%,transparent)}.divmark::before{flex:0 0 10px}
@@ -591,7 +595,7 @@ const PLAY=`<button class="play" data-act="play" aria-label="Play or pause the c
 
 const MUSICQ='Name the song and the artist';
 const PICQ='Who or what is this?';
-const qText=(r,q)=>q.text.trim()?q.text:(r?.type==='music'?MUSICQ:r?.type==='picture'?PICQ:'');
+const qText=(r,q)=>q.text.trim()?q.text:(r?.type==='music'?MUSICQ:r?.type==='picture'?PICQ:r?.type==='sws'?'Say what you see':'');
 function qSlide(ri,qi,showAns,tag='',qo=null){
   const r=S.rounds[ri],q=qo||r.questions[qi];
   if(showAns&&r.type==='picture'&&!/answer/i.test(tag))tag+=' · Answer';
@@ -600,6 +604,12 @@ function qSlide(ri,qi,showAns,tag='',qo=null){
   const clip=(q.audio||q.yt?PLAY:(r.type==='music'?'<p class="note">No clip added yet</p>':''))+(r.type==='picture'&&!img?'<p class="note">No picture added yet</p>':'');
   const pts=+q.points===1?'':` · ${fmt(+q.points)} points`,title=(q.title||'').trim();
   const qnc=qnColour(r);
+  if(r.type==='sws'){
+    const head=`<div class="card${qnc?' qnc':''}"${qnc?` style="--qnc:${qnc}"`:''}><p class="kick">Question ${qi+1}${pts}${tag}</p></div>`;
+    const sp=img?`<img class="qimg" src="${img}" alt="">`:'<p class="note">No picture added yet</p>';
+    const sa=showAns?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:'';
+    return frame(r.theme,head+sp+(q.audio||q.yt?PLAY:'')+sa,`qs sws${showAns?' swsa':''}${img?` hasimg ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:''}`,bgOf(r.bg,r.shade,r.box),false);
+  }
   const card=`<div class="card${qnc?' qnc':''}"${qnc?` style="--qnc:${qnc}"`:''}>${q.hideText?`<p class="kick">Round ${ri+1}${title?` · Question ${qi+1}`:''}${pts}${tag}</p><h2 class="qn">${title?esc(title):`Question ${qi+1}`}</h2>`:`<p class="kick">Round ${ri+1} · Question ${qi+1}${pts}${tag}</p><p class="qtext ${qText(r,q).length>110?'long':''}">${qText(r,q)?esc(qText(r,q)):'<span class="ph">Type your question</span>'}</p>`}</div>`;
   const pict=img?`<img class="qimg" src="${img}" alt=""${side&&ar?` style="--ar:${ar}"`:''}>`:'',ans=showAns&&r.type!=='picture'?`<p class="ans">${esc(q.answer)||'No answer written'}</p>`:'';
   const body=side?`<div class="sidetext">${card}${clip}${ans}</div>${pict}`:`${card}${pict}${clip}${ans}`;
@@ -624,7 +634,7 @@ function slideHTML(s,rev){
   const r=S.rounds[s.ri],last=S.rounds.length-1,RB=r&&bgOf(r.bg,r.shade,r.box),TB=bgOf(S.titleBg,S.titleShade,S.titleBox);
   switch(s.k){
     case 'title':return frame('pine',`<p class="kick">${w('welcome')}</p><h1>${esc(S.title)}</h1><p class="sub">${pl(S.rounds.length,'round')} · ${pl(S.teams.length,'team')} · grab a pen</p>`,'big',TB);
-    case 'round':return frame(r.theme,`<p class="kick">Round ${s.ri+1} of ${S.rounds.length}</p><h1>${esc(r.name)}</h1><p class="sub">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · listen carefully':r.type==='picture'?' · look carefully':''}</p>${jokersIn(s.ri).length?`<p class="sub">Joker played by ${jokersIn(s.ri).map(t=>esc(t.name)).join(' & ')}</p>`:''}`,'big',RB);
+    case 'round':return frame(r.theme,`<p class="kick">Round ${s.ri+1} of ${S.rounds.length}</p><h1>${esc(r.name)}</h1><p class="sub">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · listen carefully':r.type==='picture'?' · look carefully':r.type==='sws'?' · say what you see':''}</p>${jokersIn(s.ri).length?`<p class="sub">Joker played by ${jokersIn(s.ri).map(t=>esc(t.name)).join(' & ')}</p>`:''}`,'big',RB);
     case 'answers':return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h1>${w('answers')}</h1><p class="sub">${w('answersSub')}</p>`,'big',RB);
     case 'q':return qSlide(s.ri,s.qi,s.ans||rev,s.ans?' · answer':'',s.qo);
     case 'div':return divSlide(s.ri,s.qi);
@@ -658,9 +668,9 @@ function renderBuild(){
   $('#hfont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${(S.font||'festive')===k?' selected':''}>${f[0]}</option>`).join('');
   $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background picture')+lowNote(S.titleBg,'bg');
   $('#rounds').innerHTML=S.rounds.map((r,ri)=>`<section class="rnd th-${r.theme} ${ri===sel.r?'on':''}">
-    <div class="rh"><span class="num" title="Drag to move this round">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name">${r.type==='music'?'<span class="rtag">Music</span>':r.type==='picture'?'<span class="rtag">Pictures</span>':''}<span class="rdone" data-rdone="${ri}">${rdoneHTML(r)}</span></div>
+    <div class="rh"><span class="num" title="Drag to move this round">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name">${r.type==='music'?'<span class="rtag">Music</span>':r.type==='picture'?'<span class="rtag">Pictures</span>':r.type==='sws'?'<span class="rtag">Say what you see</span>':''}<span class="rdone" data-rdone="${ri}">${rdoneHTML(r)}</span></div>
     <div class="ropts">
-      <label>Type<select data-r="${ri}" data-rf="type"><option value="standard"${r.type==='standard'?' selected':''}>Standard</option><option value="music"${r.type==='music'?' selected':''}>Music</option><option value="picture"${r.type==='picture'?' selected':''}>Pictures</option></select></label>
+      <label>Type<select data-r="${ri}" data-rf="type"><option value="standard"${r.type==='standard'?' selected':''}>Standard</option><option value="music"${r.type==='music'?' selected':''}>Music</option><option value="picture"${r.type==='picture'?' selected':''}>Pictures</option><option value="sws"${r.type==='sws'?' selected':''}>Say what you see</option></select></label>
       <label>Colour<select data-r="${ri}" data-rf="theme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${r.theme===k?' selected':''}>${v}</option>`).join('')}</select></label>
       <label>Answers<select data-r="${ri}" data-rf="reveal"><option value="each"${r.reveal==='each'?' selected':''}>After each</option><option value="end"${r.reveal==='end'?' selected':''}>End of round</option></select></label>
       <label>Pictures<select data-r="${ri}" data-rf="pstyle">${Object.entries(PSTYLES).map(([k,v])=>`<option value="${k}"${(r.pstyle||'white')===k?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -683,6 +693,7 @@ function qProblems(r,q){
   else if(!String(q.answer??'').trim())out.push('no answer written');
   if(r.type==='music'&&!q.audio&&!q.yt)out.push('no sound clip, and this is a music round');
   if(r.type==='picture'&&!q.image)out.push('no picture, and this is a picture round');
+  if(r.type==='sws'&&!q.image)out.push('no picture, and this is a say what you see round');
   if(q.yt&&q.ytErr)out.push(ytErrText(q.ytErr).replace(/\.$/,'').replace(/^This/,'the'));
   if(mediaReady)[['image','picture'],['ansImage','answer picture'],['audio','sound clip']].forEach(([f,n])=>{if(q[f]&&!media.has(q[f]))out.push(`the ${n} has gone missing. Add it again`)});
   return out;
@@ -691,7 +702,7 @@ const qStatus=(r,q)=>!q.done?'todo':qProblems(r,q).length?'warn':'ok';
 const STMARK={ok:['✓','Finished'],warn:['!','Marked finished, but something is missing'],todo:['','Not finished yet']};
 const doneCount=r=>r.questions.filter(q=>qStatus(r,q)==='ok').length;
 const qLabel=(q,qi,r,ri)=>{const st=qStatus(r,q),tip=st==='warn'?`Marked finished, but: ${qProblems(r,q).join('; ')}`:STMARK[st][1];
-  return `<i class="qst ${st}" data-act="tick" data-r="${ri}" data-q="${qi}" role="checkbox" aria-checked="${!!q.done}" title="${esc(tip)} (click to ${q.done?'untick':'tick'})" aria-label="${esc(tip)}">${STMARK[st][0]}</i><span class="qbt">${qi+1}. ${q.audio||q.yt?'♪ ':''}${esc((q.title||'').trim()||qText(r,q))||'New question'}</span><span class="grip" aria-hidden="true">⠿</span>`};
+  return `<i class="qst ${st}" data-act="tick" data-r="${ri}" data-q="${qi}" role="checkbox" aria-checked="${!!q.done}" title="${esc(tip)} (click to ${q.done?'untick':'tick'})" aria-label="${esc(tip)}">${STMARK[st][0]}</i><span class="qbt">${qi+1}. ${q.audio||q.yt?'♪ ':''}${esc(r.type==='sws'?(String(q.answer??'').trim()||'Picture'):((q.title||'').trim()||qText(r,q)))||'New question'}</span><span class="grip" aria-hidden="true">⠿</span>`};
 const curQ=()=>S.rounds[sel.r]?.questions[sel.q];
 function pviewHTML(){
   const r=S.rounds[sel.r];
@@ -708,16 +719,16 @@ function renderEditor(){
   const music=r.type==='music';
   $('#pview').innerHTML=pviewHTML();
   $('#editor').innerHTML=`<div class="colhead"><h2>Question ${sel.q+1}</h2><span>Round ${sel.r+1}: ${esc(r.name)}</span></div>
-  <section class="card2 qtitlebox"><label>Question title<input data-f="title" value="${esc(q.title||'')}" placeholder="${r.type==='picture'?'For example: Who is this?':'Question '+(sel.q+1)}" maxlength="80"></label>
-    <p class="hint2">Shown in the rounds list. If you hide the question text, it's also the title on the slide.</p>
+  <section class="card2 qtitlebox">${r.type==='sws'?'<p class="hint2 swsnote">Say what you see: the slide shows only the question number and your picture, as big as it fits. The answer shows on the answer slide.</p>':`<label>Question title<input data-f="title" value="${esc(q.title||'')}" placeholder="${r.type==='picture'?'For example: Who is this?':'Question '+(sel.q+1)}" maxlength="80"></label>
+    <p class="hint2">Shown in the rounds list. If you hide the question text, it's also the title on the slide.</p>`}
     <label class="chk fin"><input type="checkbox" data-f="done"${q.done?' checked':''}><span>Finished<small>Tick when you're happy with this question. It shows as a tick in the rounds list.</small></span></label>
     <div id="finwarn">${finWarn(r,q)}</div>
     <label class="chk"><input type="checkbox" data-f="divon"${q.div?' checked':''}><span>Divider slide before this question<small>A heading slide to mark a change of topic partway through a round. Question numbers don't change.</small></span></label>
     ${q.div?`<div class="two eq"><label>Divider heading<input data-dv="title" value="${esc(q.div.title||'')}" placeholder="For example: Part 2: Films" maxlength="60"></label><label>Smaller text (optional)<input data-dv="sub" value="${esc(q.div.sub||'')}" placeholder="For example: Name the film" maxlength="90"></label></div>
     <div class="mrow2"><span class="file">${q.div.image?'Change divider picture':'Add a picture to the divider (optional)'}<input type="file" accept="image/*" data-up="divImage"></span>${q.div.image?'<button data-act="rmdivimg">Remove picture</button>':''}${lowNote(q.div.image)}</div>`:''}</section>
   <section class="card2 d-red"><h3>Question and answer</h3>
-    <label>Question<textarea data-f="text" rows="3" placeholder="${music?MUSICQ:r.type==='picture'?PICQ:'Type your question'}">${esc(q.text)}</textarea></label>${(music||r.type==='picture')&&!q.text.trim()?`<p class="hint2 mq">Left empty, so ${q.hideText?'presenter view shows':'the slide asks'} "${qText(r,q)}". Type here to ask something else.</p>`:''}
-    <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question title (and picture). You'll still see the question in presenter view.</small></span></label>
+    ${r.type==='sws'?'':`<label>Question<textarea data-f="text" rows="3" placeholder="${music?MUSICQ:r.type==='picture'?PICQ:'Type your question'}">${esc(q.text)}</textarea></label>${(music||r.type==='picture')&&!q.text.trim()?`<p class="hint2 mq">Left empty, so ${q.hideText?'presenter view shows':'the slide asks'} "${qText(r,q)}". Type here to ask something else.</p>`:''}
+    <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question title (and picture). You'll still see the question in presenter view.</small></span></label>`}
     <div class="two">${r.type==='picture'?`<div class="pansb"><span class="plab">Answer picture</span>
       <div class="pansrow">${q.ansImage&&media.get(q.ansImage)?`<img class="pansth" src="${media.get(q.ansImage)}" alt="">`:''}<span class="file">${q.ansImage?'Change':'Add answer picture'}<input type="file" accept="image/*" data-up="ansImage"></span>${q.ansImage?'<button data-act="rmans">Remove</button>':''}</div>${lowNote(q.ansImage)}</div>`:`<label>Answer<input data-f="answer" value="${esc(q.answer)}"></label>`}
     <label>Points<input type="number" min="0" step="0.5" data-f="points" value="${q.points}"></label></div>
@@ -730,7 +741,7 @@ function renderEditor(){
     ${r.type==='picture'?'':`<div class="mrow2"><b style="flex:1 1 100%;font-weight:500;font-size:14px;color:var(--mut)">Answer picture (optional), replaces the question picture when the answer is shown</b>
       <span class="file">${q.ansImage?'Change answer picture':'Add an answer picture'}<input type="file" accept="image/*" data-up="ansImage"></span>
       ${q.ansImage?'<button data-act="rmans">Remove answer picture</button>':''}${lowNote(q.ansImage)}</div>`}
-    ${q.image||q.ansImage?`<div class="two eq"><label>Question slide layout<select data-f="layout">${[['auto','Automatic'],['below','Picture below'],['side','Picture beside']].map(([v,l])=>`<option value="${v}"${(q.layout||'auto')===v?' selected':''}>${l}</option>`).join('')}</select></label>
+    ${(q.image||q.ansImage)&&r.type!=='sws'?`<div class="two eq"><label>Question slide layout<select data-f="layout">${[['auto','Automatic'],['below','Picture below'],['side','Picture beside']].map(([v,l])=>`<option value="${v}"${(q.layout||'auto')===v?' selected':''}>${l}</option>`).join('')}</select></label>
     <label>Answer slide layout<select data-f="alayout">${[['same','Same as the question slide'],['auto','Automatic'],['below','Picture below'],['side','Picture beside']].map(([v,l])=>`<option value="${v}"${(q.alayout||'same')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     <p class="hint2">Automatic puts tall pictures beside the text and wide ones below it. Answer slides have less room because of the answer, so a wide picture often looks bigger beside the text there.</p>`:''}
   </section>
@@ -822,7 +833,7 @@ function notesHTML(s){
     case 'mark':return `<p class="nl">Round ${s.ri+1} · ${esc(r.name)} · the TV shows a holding slide, not the scores</p><p class="pq">Enter the scores</p>${S.teams.map(t=>`<div class="prow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button>${S.jokers?jkBtn(t,s.ri):''}</div>`).join('')}${S.jokers?'<p class="pm">A joker doubles the score you enter.</p>':''}`;
     case 'board':return `<p class="nl">Leaderboard after round ${s.ri+1}</p><ol class="plist">${standings(s.ri).map(x=>`<li>${esc(x.t.name)}: ${fmt(x.tot)} (+${fmt(x.rd)}${x.jk?', joker':''})</li>`).join('')}</ol>`;
     case 'final':{const rows=standings(S.rounds.length-1);return `<p class="nl">Final result</p><p class="pq">${revealed?'Winner shown on TV':'Press Next to reveal the winner'}</p><ol class="plist">${rows.map(x=>`<li>${esc(x.t.name)}: ${fmt(x.tot)}</li>`).join('')}</ol>`}
-    case 'round':return `<p class="nl">Round intro</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · music round':r.type==='picture'?' · picture round':''}</p>${S.jokers?`<p class="nl">Jokers on this round (the TV shows who played one)</p>${S.teams.map(t=>`<div class="prow"><span>${esc(t.name)}</span>${jkBtn(t,s.ri)}</div>`).join('')}`:''}`;
+    case 'round':return `<p class="nl">Round intro</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · music round':r.type==='picture'?' · picture round':r.type==='sws'?' · say what you see':''}</p>${S.jokers?`<p class="nl">Jokers on this round (the TV shows who played one)</p>${S.teams.map(t=>`<div class="prow"><span>${esc(t.name)}</span>${jkBtn(t,s.ri)}</div>`).join('')}`:''}`;
     case 'div':{const q=r.questions[s.qi];return `<p class="nl">Divider slide · Round ${s.ri+1}: ${esc(r.name)}</p><p class="pq">${esc((q.div?.title||'').trim())||'Next up'}</p>${(q.div?.sub||'').trim()?`<p class="pm">${esc(q.div.sub)}</p>`:''}<p class="pm">Next: question ${s.qi+1}${(q.title||'').trim()?' · '+esc(q.title.trim()):''}</p>`}
     case 'answers':return `<p class="nl">Answers coming up</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">Teams swap sheets now.</p>`;
     default:return `<p class="nl">Welcome slide</p><p class="pq">${esc(S.title)}</p><p class="pm">${pl(S.teams.length,'team')} · ${pl(S.rounds.length,'round')}</p>`;
