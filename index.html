@@ -285,7 +285,11 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .audwait{color:#fff;font:500 18px Inter,system-ui,sans-serif;opacity:.7}
 .hcset .slide h1,.hcset .slide h2{color:var(--hc)!important}
 #spreview .slide button,#spreview .slide input,.tb .slide,.tb .slide *{pointer-events:none}
-.thumbs.q2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.thumbs.q2{grid-template-columns:repeat(2,minmax(0,1fr))}.divs h1{font-size:calc(5.6cqw*var(--hs,1)*var(--hz,1))}.divs .card{display:grid;gap:.5cqw;justify-items:center;text-align:center}.divs .sub{margin:0}
+.thumbs.q3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.divmark{display:flex;align-items:center;gap:8px;width:100%;min-height:0;padding:6px 12px 2px;background:transparent!important;border:0;box-shadow:none;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--tc);cursor:pointer}
+.divmark::before,.divmark::after{content:'';flex:1 1 12px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--tc) 45%,transparent)}.divmark::before{flex:0 0 10px}
+.divmark span{flex:none;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.divmark:hover span{text-decoration:underline}
 .qs .kick{font-family:var(--qf,Nunito),system-ui,sans-serif;font-size:calc(2.3cqw*var(--qk,1))}
 .qcset .slide.qs .qtext,.qcset .slide.qs .kick{color:var(--qc)!important}
 .slide.qs .card.qnc .kick,.slide.qs .card.qnc h2.qn{color:var(--qnc)!important;opacity:1}
@@ -486,7 +490,7 @@ async function pictureHue(blob){
 }
 async function fillRatios(){
   let changed=false;S.ar??={};S.px??={};
-  const ids=[S.titleBg,...S.rounds.flatMap(r=>[r.bg,...r.questions.flatMap(q=>[q.image,q.ansImage])])];
+  const ids=[S.titleBg,...S.rounds.flatMap(r=>[r.bg,...r.questions.flatMap(q=>[q.image,q.ansImage,q.div?.image])])];
   for(const id of ids){
     if(!id||(S.ar[id]&&S.px[id])||!blobs.has(id))continue;
     try{const bm=await createImageBitmap(blobs.get(id));S.ar[id]=+(bm.width/bm.height).toFixed(3);S.px[id]=[bm.width,bm.height];bm.close?.();changed=true}catch(e){}
@@ -559,7 +563,7 @@ const media=new Map(), blobs=new Map();
 const idb=new Promise(res=>{try{const r=indexedDB.open('xmas-quiz',1);r.onupgradeneeded=()=>r.result.createObjectStore('media');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 const idbDo=(mode,fn)=>idb.then(db=>db&&new Promise(res=>{try{const t=db.transaction('media',mode);fn(t.objectStore('media'));t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}}));
 async function putMedia(id,b){blobs.set(id,b);if(media.has(id))URL.revokeObjectURL(media.get(id));media.set(id,URL.createObjectURL(b));await idbDo('readwrite',s=>s.put(b,id))}
-const usedIds=()=>new Set([S.titleBg,...S.rounds.flatMap(r=>[r.bg,...r.questions.flatMap(q=>[q.image,q.ansImage,q.audio])])].filter(Boolean));
+const usedIds=()=>new Set([S.titleBg,...S.rounds.flatMap(r=>[r.bg,...r.questions.flatMap(q=>[q.image,q.ansImage,q.audio,q.div?.image,q.divOld?.image])])].filter(Boolean));
 async function loadMedia(){
   const db=await idb;if(!db)return;
   const used=usedIds(),stale=[];
@@ -601,6 +605,12 @@ function qSlide(ri,qi,showAns,tag='',qo=null){
   const body=side?`<div class="sidetext">${card}${clip}${ans}</div>${pict}`:`${card}${pict}${clip}${ans}`;
   return frame(r.theme,body,'qs'+(r.type==='picture'?' picr':'')+(img?` hasimg${side?' beside':''} ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`:''),bgOf(r.bg,r.shade,r.box),false);
 }
+function divSlide(ri,qi){
+  const r=S.rounds[ri],q=r.questions[qi],dv=q.div||{},img=dv.image&&media.get(dv.image);
+  const words=`<p class="kick">Round ${ri+1} · ${esc(r.name)}</p><h1>${esc((dv.title||'').trim())||'Next up'}</h1>${(dv.sub||'').trim()?`<p class="sub">${esc(dv.sub)}</p>`:''}`;
+  if(!img)return frame(r.theme,words,'big',bgOf(r.bg,r.shade,r.box));
+  return frame(r.theme,`<div class="card">${words}</div><img class="qimg" src="${img}" alt="">`,`qs hasimg divs ps-${r.pstyle||'white'}${r.box==='light'?' ps-light':''}`,bgOf(r.bg,r.shade,r.box),false);
+}
 function standings(ri){
   const rows=S.teams.map(t=>({t,tot:totalTo(t,ri),rd:ri>=0?eff(S.rounds[ri],t):0,jk:ri>=0&&mult(S.rounds[ri],t)===2})).sort((a,b)=>b.tot-a.tot);
   rows.forEach((x,i)=>x.rank=i&&x.tot===rows[i-1].tot?rows[i-1].rank:i+1);
@@ -617,6 +627,7 @@ function slideHTML(s,rev){
     case 'round':return frame(r.theme,`<p class="kick">Round ${s.ri+1} of ${S.rounds.length}</p><h1>${esc(r.name)}</h1><p class="sub">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · listen carefully':r.type==='picture'?' · look carefully':''}</p>${jokersIn(s.ri).length?`<p class="sub">Joker played by ${jokersIn(s.ri).map(t=>esc(t.name)).join(' & ')}</p>`:''}`,'big',RB);
     case 'answers':return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h1>${w('answers')}</h1><p class="sub">${w('answersSub')}</p>`,'big',RB);
     case 'q':return qSlide(s.ri,s.qi,s.ans||rev,s.ans?' · answer':'',s.qo);
+    case 'div':return divSlide(s.ri,s.qi);
     case 'mark':if(s.tv||mode==='aud'||mode==='pres')return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h1>${w('markTv')}</h1><p class="sub">${w('markTvSub')}</p>`,'big',RB);
       return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h2>${w('mark')}</h2><div class="mark${S.jokers?(S.teams.length>4?' jk2':' jk1'):''}">${S.teams.map(t=>`<div class="mrow"><span>${esc(t.name)}</span><button data-act="dec" data-t="${t.id}" aria-label="Take a point from ${esc(t.name)}">−</button><input type="number" min="0" step="0.5" inputmode="decimal" data-ms="${t.id}" value="${sc(r,t)}" aria-label="${esc(t.name)} score"><button data-act="inc" data-t="${t.id}" aria-label="Give a point to ${esc(t.name)}">+</button>${S.jokers?jkBtn(t,s.ri):''}</div>`).join('')}</div>`,'',RB);
     case 'board':return frame(r.theme,`<p class="kick">${s.ri===last?'Before the big reveal':'Scores after round '+(s.ri+1)}</p><h2>${w('board')}</h2>${boardHTML(standings(s.ri),true)}`,'',RB);
@@ -655,7 +666,7 @@ function renderBuild(){
       <label>Pictures<select data-r="${ri}" data-rf="pstyle">${Object.entries(PSTYLES).map(([k,v])=>`<option value="${k}"${(r.pstyle||'white')===k?' selected':''}>${v}</option>`).join('')}</select></label>
     </div>
     ${bgRow(r.bg,r.shade,r.box,`data-r="${ri}"`,'Background picture for this round')}${lowNote(r.bg,'bg')}
-    <ol>${r.questions.map((q,qi)=>`<li><button class="qb ${ri===sel.r&&qi===sel.q?'on':''}" data-act="sel" data-r="${ri}" data-q="${qi}">${qLabel(q,qi,r,ri)}</button></li>`).join('')}</ol>
+    <ol>${r.questions.map((q,qi)=>`<li>${q.div?`<button class="divmark" data-act="sel" data-pv="div" data-r="${ri}" data-q="${qi}" title="Divider slide before question ${qi+1}"><span>${esc((q.div.title||'').trim()||'Divider')}</span></button>`:''}<button class="qb ${ri===sel.r&&qi===sel.q?'on':''}" data-act="sel" data-r="${ri}" data-q="${qi}">${qLabel(q,qi,r,ri)}</button></li>`).join('')}</ol>
     <button class="add" data-act="addq" data-r="${ri}">Add question</button>
     <div class="racts"><button data-act="rup" data-r="${ri}"${ri?'':' disabled'}>Move up</button><button data-act="rdown" data-r="${ri}"${ri<S.rounds.length-1?'':' disabled'}>Move down</button><button class="del" data-act="delr" data-r="${ri}"${S.rounds.length>1?'':' disabled title="A quiz needs at least one round"'}>Delete round</button></div>
   </section>`).join('')+`<button class="add addr" data-act="addr">Add a round</button>`;
@@ -684,9 +695,10 @@ const qLabel=(q,qi,r,ri)=>{const st=qStatus(r,q),tip=st==='warn'?`Marked finishe
 const curQ=()=>S.rounds[sel.r]?.questions[sel.q];
 function pviewHTML(){
   const r=S.rounds[sel.r];
-  return `<div class="colhead"><h2>Slide preview: ${prevAns?'answer':'question'} slide</h2></div>
+  const q=curQ(),vs=q?.div?[2,0,1]:[0,1],key=pvKey();
+  return `<div class="colhead"><h2>Slide preview: ${['question','answer','divider'][key]} slide</h2></div>
   <div class="prev">${prevHTML()}</div>
-  <div class="thumbs q2">${[0,1].map(v=>`<div class="tb ${!!v===prevAns?'on':''}" role="button" tabindex="0" data-act="pv" data-v="${v}">${qSlide(sel.r,sel.q,!!v)}<span>${v?'Answer slide':'Question slide'}</span></div>`).join('')}</div>
+  <div class="thumbs q${vs.length}">${vs.map(v=>`<div class="tb ${v===key?'on':''}" role="button" tabindex="0" data-act="pv" data-v="${v}">${tbHTML(v)}</div>`).join('')}</div>
   <p class="pinfo">Round ${sel.r+1}: ${esc(r.name)} · question ${sel.q+1} of ${r.questions.length} · ${THEMES[r.theme]}${r.bg?' with your background picture':''}</p>`;
 }
 function renderEditor(){
@@ -699,7 +711,10 @@ function renderEditor(){
   <section class="card2 qtitlebox"><label>Question title<input data-f="title" value="${esc(q.title||'')}" placeholder="${r.type==='picture'?'For example: Who is this?':'Question '+(sel.q+1)}" maxlength="80"></label>
     <p class="hint2">Shown in the rounds list. If you hide the question text, it's also the title on the slide.</p>
     <label class="chk fin"><input type="checkbox" data-f="done"${q.done?' checked':''}><span>Finished<small>Tick when you're happy with this question. It shows as a tick in the rounds list.</small></span></label>
-    <div id="finwarn">${finWarn(r,q)}</div></section>
+    <div id="finwarn">${finWarn(r,q)}</div>
+    <label class="chk"><input type="checkbox" data-f="divon"${q.div?' checked':''}><span>Divider slide before this question<small>A heading slide to mark a change of topic partway through a round. Question numbers don't change.</small></span></label>
+    ${q.div?`<div class="two eq"><label>Divider heading<input data-dv="title" value="${esc(q.div.title||'')}" placeholder="For example: Part 2: Films" maxlength="60"></label><label>Smaller text (optional)<input data-dv="sub" value="${esc(q.div.sub||'')}" placeholder="For example: Name the film" maxlength="90"></label></div>
+    <div class="mrow2"><span class="file">${q.div.image?'Change divider picture':'Add a picture to the divider (optional)'}<input type="file" accept="image/*" data-up="divImage"></span>${q.div.image?'<button data-act="rmdivimg">Remove picture</button>':''}${lowNote(q.div.image)}</div>`:''}</section>
   <section class="card2 d-red"><h3>Question and answer</h3>
     <label>Question<textarea data-f="text" rows="3" placeholder="${music?MUSICQ:r.type==='picture'?PICQ:'Type your question'}">${esc(q.text)}</textarea></label>${(music||r.type==='picture')&&!q.text.trim()?`<p class="hint2 mq">Left empty, so ${q.hideText?'presenter view shows':'the slide asks'} "${qText(r,q)}". Type here to ask something else.</p>`:''}
     <label class="chk"><input type="checkbox" data-f="show"${q.hideText?'':' checked'}><span>Show the question text on the slide<small>Turn off to show just the question title (and picture). You'll still see the question in presenter view.</small></span></label>
@@ -757,12 +772,14 @@ function toEditor(){
   if(t<60||t>innerHeight*.4)ed.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
   ed.classList.remove('flash');void ed.offsetWidth;ed.classList.add('flash');
 }
-function prevHTML(){return qSlide(sel.r,sel.q,prevAns)}
+const pvKey=()=>prevAns==='div'&&curQ()?.div?2:prevAns===true?1:0;
+const tbHTML=v=>v===2?divSlide(sel.r,sel.q)+'<span>Divider slide</span>':qSlide(sel.r,sel.q,!!v)+`<span>${v?'Answer slide':'Question slide'}</span>`;
+function prevHTML(){const k=pvKey();return k===2?divSlide(sel.r,sel.q):qSlide(sel.r,sel.q,k===1)}
 function showSign(k){if(k&&SIGNS[k])sign=k;renderSign()}
 function refreshPreview(){
   if(!curQ())return;
   if(!$('#settings').hidden)renderSign();
-  const p=$('#pview .prev');if(p)p.innerHTML=prevHTML();$$('#pview .tb').forEach(t=>{const v=t.dataset.v==='1';t.innerHTML=qSlide(sel.r,sel.q,v)+`<span>${v?'Answer slide':'Question slide'}</span>`});
+  const p=$('#pview .prev');if(p)p.innerHTML=prevHTML();$$('#pview .tb').forEach(t=>{t.innerHTML=tbHTML(+t.dataset.v)});
   const b=$(`.qb[data-r="${sel.r}"][data-q="${sel.q}"]`);if(b)b.innerHTML=qLabel(curQ(),sel.q,S.rounds[sel.r],sel.r);const rd=$(`[data-rdone="${sel.r}"]`);if(rd)rd.innerHTML=rdoneHTML(S.rounds[sel.r]);const fw=$('#finwarn');if(fw)fw.innerHTML=finWarn(S.rounds[sel.r],curQ());
 }
 
@@ -783,7 +800,7 @@ function buildDeck(){
   const d=[{k:'title'}];
   S.rounds.forEach((r,ri)=>{
     d.push({k:'round',ri});
-    r.questions.forEach((q,qi)=>d.push({k:'q',ri,qi}));
+    r.questions.forEach((q,qi)=>{if(q.div)d.push({k:'div',ri,qi});d.push({k:'q',ri,qi})});
     if(r.reveal==='end'&&r.questions.length){d.push({k:'answers',ri});r.questions.forEach((q,qi)=>d.push({k:'q',ri,qi,ans:true}))}
     d.push({k:'mark',ri},{k:'board',ri});
   });
@@ -806,6 +823,7 @@ function notesHTML(s){
     case 'board':return `<p class="nl">Leaderboard after round ${s.ri+1}</p><ol class="plist">${standings(s.ri).map(x=>`<li>${esc(x.t.name)}: ${fmt(x.tot)} (+${fmt(x.rd)}${x.jk?', joker':''})</li>`).join('')}</ol>`;
     case 'final':{const rows=standings(S.rounds.length-1);return `<p class="nl">Final result</p><p class="pq">${revealed?'Winner shown on TV':'Press Next to reveal the winner'}</p><ol class="plist">${rows.map(x=>`<li>${esc(x.t.name)}: ${fmt(x.tot)}</li>`).join('')}</ol>`}
     case 'round':return `<p class="nl">Round intro</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · music round':r.type==='picture'?' · picture round':''}</p>${S.jokers?`<p class="nl">Jokers on this round (the TV shows who played one)</p>${S.teams.map(t=>`<div class="prow"><span>${esc(t.name)}</span>${jkBtn(t,s.ri)}</div>`).join('')}`:''}`;
+    case 'div':{const q=r.questions[s.qi];return `<p class="nl">Divider slide · Round ${s.ri+1}: ${esc(r.name)}</p><p class="pq">${esc((q.div?.title||'').trim())||'Next up'}</p>${(q.div?.sub||'').trim()?`<p class="pm">${esc(q.div.sub)}</p>`:''}<p class="pm">Next: question ${s.qi+1}${(q.title||'').trim()?' · '+esc(q.title.trim()):''}</p>`}
     case 'answers':return `<p class="nl">Answers coming up</p><p class="pq">Round ${s.ri+1}: ${esc(r.name)}</p><p class="pm">Teams swap sheets now.</p>`;
     default:return `<p class="nl">Welcome slide</p><p class="pq">${esc(S.title)}</p><p class="pm">${pl(S.teams.length,'team')} · ${pl(S.rounds.length,'round')}</p>`;
   }
@@ -827,8 +845,8 @@ function renderShow(){
   $('#jump').value=String(jumpIdx());growBars();
   if(s.k==='final'&&revealed)confetti();
 }
-const jumpIdx=()=>{let j=0;deck.forEach((s,i)=>{if(i<=pos&&(s.k==='title'||s.k==='round'||s.k==='final'))j=i});return j};
-function fillJump(){$('#jump').innerHTML=$('#pjump').innerHTML=deck.map((s,i)=>s.k==='title'?`<option value="${i}">Start</option>`:s.k==='round'?`<option value="${i}">Round ${s.ri+1}: ${esc(S.rounds[s.ri].name)}</option>`:s.k==='final'?`<option value="${i}">Final result</option>`:'').join('')}
+const jumpIdx=()=>{let j=0;deck.forEach((s,i)=>{if(i<=pos&&(s.k==='title'||s.k==='round'||s.k==='div'||s.k==='final'))j=i});return j};
+function fillJump(){$('#jump').innerHTML=$('#pjump').innerHTML=deck.map((s,i)=>s.k==='title'?`<option value="${i}">Start</option>`:s.k==='round'?`<option value="${i}">Round ${s.ri+1}: ${esc(S.rounds[s.ri].name)}</option>`:s.k==='div'?`<option value="${i}">   ↳ ${esc((S.rounds[s.ri].questions[s.qi].div?.title||'').trim()||'Divider')}</option>`:s.k==='final'?`<option value="${i}">Final result</option>`:'').join('')}
 function go(n){stopAudio();pos=Math.max(0,Math.min(deck.length-1,n));revealed=false;renderShow();const q=activeQ();if(q?.yt)ytPrep(q)}
 function next(){const s=deck[pos];if(canReveal(s)&&!revealed){revealed=true;renderShow();return}if(pos<deck.length-1)go(pos+1)}
 function prev(){if(revealed&&deck[pos].k!=='final'){revealed=false;renderShow();return}go(pos-1)}
@@ -990,6 +1008,9 @@ function checkQuiz(){
     r.questions.forEach((q,qi)=>{const at=`${rn}, question ${qi+1}`,g={r:ri,q:qi};
       qProblems(r,q).forEach(t=>fix.push({t:`${at}: ${t}`,...g}));
       if(!q.done){unfin++;if(!firstUn)firstUn=g}
+      if(q.div?.image&&mediaReady&&!media.has(q.div.image))fix.push({t:`${at}: the divider picture has gone missing. Add it again`,...g});
+      {const px=lowRes(q.div?.image);if(px)look.push({t:`${at}: the divider picture is small (${px[0]} × ${px[1]} pixels) and may look blurry on the TV`,...g})}
+      if(q.div&&!(q.div.title||'').trim())look.push({t:`${at}: the divider slide before it has no heading, so it says "Next up"`,...g});
       [['image','picture'],['ansImage','answer picture']].forEach(([f,n])=>{const px=lowRes(q[f]);if(px)look.push({t:`${at}: the ${n} is small (${px[0]} × ${px[1]} pixels) and may look blurry on the TV`,...g})});
       if(!(+q.points>0))look.push({t:`${at} is worth 0 points`,...g});
     });
@@ -1063,6 +1084,7 @@ async function upload(kind,file){
   const q=curQ();if(!q||!file)return;
   const id=uid();await putMedia(id,file);
   if(kind==='audio'){stopAudio();delete q.yt;delete q.ytUrl;delete q.ytTitle;delete q.ytErr}
+  if(kind==='divImage'){if(!q.div)return;q.div.image=id;prevAns='div';save();renderBuild();fillRatios();return}
   q[kind]=id;prevAns=kind==='ansImage'?true:kind==='image'?false:prevAns;save();renderBuild();
   if(kind!=='audio')fillRatios();
 }
@@ -1164,10 +1186,10 @@ document.addEventListener('click',e=>{
     case 'reveal':if(canReveal(deck[pos])){revealed=!revealed;renderShow()}break;
     case 'fs':fs();break;
     case 'play':toggleAudio();break;
-    case 'sel':stopAudio();sel={r:R,q:Qi};renderBuild();toEditor();break;
+    case 'sel':stopAudio();sel={r:R,q:Qi};if(b.dataset.pv)prevAns='div';else if(prevAns==='div')prevAns=false;renderBuild();toEditor();break;
     case 'addq':S.rounds[R].questions.push({...Q(S.rounds[R].type==='music'?MUSICQ:'',''),...(S.rounds[R].type==='picture'?{hideText:true}:{})});sel={r:R,q:S.rounds[R].questions.length-1};save();renderBuild();toEditor();$('#editor textarea')?.focus({preventScroll:true});break;
     case 'up':case 'down':{const to=sel.q+(b.dataset.act==='up'?-1:1);if(to<0||to>=qs.length)break;[qs[sel.q],qs[to]]=[qs[to],qs[sel.q]];sel.q=to;save();renderBuild();break}
-    case 'dup':qs.splice(sel.q+1,0,{...qs[sel.q],id:uid(),done:false});sel.q++;save();renderBuild();break;
+    case 'dup':qs.splice(sel.q+1,0,{...qs[sel.q],id:uid(),done:false,div:null});sel.q++;save();renderBuild();break;
     case 'delq':confirmClick(b,()=>{snap(`Question ${sel.q+1} deleted`);qs.splice(sel.q,1);sel.q=Math.min(sel.q,qs.length-1);save();renderBuild()});break;
     case 'addr':S.rounds.push(newRound(S.rounds.length));sel={r:S.rounds.length-1,q:0};save();renderBuild();$$('#rounds .rnd').pop()?.scrollIntoView({block:'nearest',behavior:'smooth'});$$('#rounds .rname').pop()?.select();toast(`Round ${S.rounds.length} added`);break;
     case 'rup':case 'rdown':{const rs=S.rounds,to=R+(b.dataset.act==='rup'?-1:1);if(to<0||to>=rs.length)break;[rs[R],rs[to]]=[rs[to],rs[R]];if(sel.r===R)sel.r=to;else if(sel.r===to)sel.r=R;save();renderBuild();$$('#rounds .rnd')[to]?.scrollIntoView({block:'nearest',behavior:'smooth'});break}
@@ -1176,11 +1198,12 @@ document.addEventListener('click',e=>{
     case 'qcreset':S.qcolor=null;save();applyFont();renderBuild();showSign('q');break;
     case 'hcreset':S.hcolor=null;save();renderBuild();showSign();break;
     case 'rmbg':snap('Background picture removed');if(b.dataset.t)S.titleBg=null;else S.rounds[R].bg=null;save();renderBuild();break;
-    case 'pv':prevAns=b.dataset.v==='1';$('#pview').innerHTML=pviewHTML();break;
+    case 'pv':prevAns=b.dataset.v==='2'?'div':b.dataset.v==='1';$('#pview').innerHTML=pviewHTML();break;
     case 'rmans':snap('Answer picture removed');curQ().ansImage=null;save();renderBuild();break;
     case 'rmimg':snap('Picture removed');curQ().image=null;save();renderBuild();break;
     case 'rmaudio':{stopAudio();snap('Sound clip removed');const q=curQ();q.audio=null;delete q.yt;delete q.ytUrl;delete q.ytTitle;delete q.ytErr;save();renderBuild();break}
     case 'ythide':stopAudio();break;
+    case 'rmdivimg':{const q=curQ();if(q?.div){snap('Divider picture removed');q.div.image=null;prevAns='div';save();renderBuild()}break}
     case 'addteam':S.teams.push(team('Team '+(S.teams.length+1)));save();renderTeams();$$('#teamlist input').pop()?.select();break;
     case 'rmteam':confirmClick(b,()=>{snap(`${S.teams.find(t=>t.id===b.dataset.t)?.name||'Team'} removed`);S.teams=S.teams.filter(t=>t.id!==b.dataset.t);save();renderTeams()});break;
     case 'resetscores':confirmClick(b,()=>{snap(S.jokers?'Scores and jokers cleared':'Scores cleared');S.scores={};S.joker={};save();renderTeams()});break;
@@ -1203,6 +1226,8 @@ document.addEventListener('input',e=>{
     q.audio=null;q.yt=id;q.ytUrl=v;delete q.ytErr;delete q.ytTitle;const t=ytT(v);if(t&&!+q.start)q.start=t;
     save();renderBuild();ytPrep(q,true);return}
   if(d.f==='done'){curQ().done=el.checked;save();renderBuild();return}
+  if(d.f==='divon'){const q=curQ();if(el.checked){q.div=q.divOld||{title:'',sub:''};prevAns='div'}else{if(q.div)q.divOld=q.div;q.div=null;if(prevAns==='div')prevAns=false}save();renderBuild();if(el.checked)$('[data-dv=title]')?.focus();return}
+  if(d.dv){const q=curQ();if(!q.div)return;q.div[d.dv]=el.value;save();refreshPreview();const m=$(`.divmark[data-r="${sel.r}"][data-q="${sel.q}"] span`);if(m)m.textContent=(q.div.title||'').trim()||'Divider';return}
   if(d.f==='show'){curQ().hideText=!el.checked;save();renderEditor();return}
   if(d.f==='text'){const m=$('.mq');if(m)m.hidden=!!el.value.trim()}
   if(d.f){const q=curQ();q[d.f]=d.f==='start'?parseT(el.value):['points','dur'].includes(d.f)?Math.max(0,+el.value||0):el.value;save();if(!['start','dur','notes'].includes(d.f))refreshPreview();return}
