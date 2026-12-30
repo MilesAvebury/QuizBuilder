@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Christmas quiz night</title>
-<meta name="claude:search" content="A Christmas pub-quiz app for hosting a quiz night with teams. The host writes questions for as many rounds as they like, with an optional presenter view that shows notes on the laptop while the slides play on a TV, including a music round with audio clips, adds their own background picture for each round and a picture for each question, then presents them as full-screen slides with falling snow. Scores are entered after each round and a leaderboard is shown, ending with a winner reveal. Similar to a quiz slideshow or quiz-master scoreboard.">
+<title>Quiz Builder</title>
+<meta name="claude:search" content="A pub-quiz app (Christmas, New Year or any occasion) for hosting a quiz night with teams. The host writes questions for as many rounds as they like, with an optional presenter view that shows notes on the laptop while the slides play on a TV, including a music round with audio clips, adds their own background picture for each round and a picture for each question, then presents them as full-screen slides with falling snow. Scores are entered after each round and a leaderboard is shown, ending with a winner reveal. Similar to a quiz slideshow or quiz-master scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Lobster&family=Montserrat:wght@800&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800&family=Oswald:wght@600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -59,7 +59,7 @@ h2,h3{margin:0}
 @media(max-width:1180px){.pview{position:static}}
 
 .rnd{--tc:#2f9e6e;background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--tc);border-radius:12px;padding:16px;display:grid;gap:14px;box-shadow:var(--shadow)}
-.rnd.th-cranberry{--tc:#e0435e}.rnd.th-frost{--tc:#5bbbe0}.rnd.th-ginger{--tc:#c98a52}
+.rnd.th-cranberry{--tc:#e0435e}.rnd.th-midnight{--tc:#5470dc}.rnd.th-champagne{--tc:#c49a3e}.rnd.th-plum{--tc:#a45bd4}.rnd.th-silver{--tc:#8590a3}.rnd.th-ocean{--tc:#259fc0}.rnd.th-frost{--tc:#5bbbe0}.rnd.th-ginger{--tc:#c98a52}
 .rnd.on{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc),var(--shadow);background:linear-gradient(color-mix(in srgb,var(--tc) 9%,var(--card)),var(--card) 140px)}
 .rh{display:flex;gap:12px;align-items:center}
 .num{flex:none;width:34px;height:34px;border-radius:9px;background:var(--tc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
@@ -160,6 +160,11 @@ td.tot{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:va
 .t-pine{background:radial-gradient(ellipse at 50% -10%,#237a56,#0b3a2a 55%,#051f17)}
 .t-cranberry{background:radial-gradient(ellipse at 50% -10%,#e0435e,#a3112a 55%,#5c0816)}
 .t-frost{background:radial-gradient(ellipse at 50% -10%,#ffffff,#e1eff4 55%,#b7d5e1);color:#0d4a35}
+.t-midnight{background:radial-gradient(ellipse at 50% -10%,#2f4594,#121a48 55%,#060a20)}
+.t-champagne{background:radial-gradient(ellipse at 50% -10%,#8c6b2c,#503a13 55%,#251a07)}
+.t-plum{background:radial-gradient(ellipse at 50% -10%,#7d42a3,#46195f 55%,#200832)}
+.t-silver{background:radial-gradient(ellipse at 50% -10%,#6e7584,#363c48 55%,#14171e)}
+.t-ocean{background:radial-gradient(ellipse at 50% -10%,#2290ad,#0d5068 55%,#05232f)}
 .t-ginger{background:radial-gradient(ellipse at 50% -10%,#b97a49,#7d4626 55%,#47260f)}
 .in{position:relative;z-index:2;width:84%;display:grid;gap:1.6cqw;justify-items:center}
 .card{display:grid;gap:1.6cqw;justify-items:center;max-width:100%}
@@ -314,7 +319,7 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
 .chk input{flex:none;width:20px;height:20px;min-height:0;accent-color:var(--acc)}
 .chk small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 /* show */
-#show{position:fixed;inset:0;z-index:50;background:#03130d}
+#show{position:fixed;inset:0;z-index:50;background:#050608}
 #show[hidden]{display:none}
 #stage{position:absolute;inset:0;display:grid;place-items:center}
 #stage .slide{width:min(100vw,calc(100vh*16/9))}
@@ -337,6 +342,8 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
 .chkq b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-inline-start:8px;padding:0 6px;border-radius:11px;background:#c8102e;color:#fff;font-size:12px}
 .chkq.ok b{background:#2f9e6e}
 #checkdlg{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(680px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#impdlg{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(560px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.45)}#impdlg::backdrop{background:rgba(0,0,0,.55)}
+#impmsg{margin:0 0 6px;line-height:1.5}
 #checkdlg::backdrop{background:rgba(0,0,0,.55)}
 .dlg{display:grid;gap:16px;padding:24px 26px;max-height:82vh}
 .dlg h2{margin:0;font-size:22px}
@@ -348,6 +355,7 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
 #chklist li button span{color:var(--mut);font-size:13px;flex:none}
 .allok{margin:0;font-size:17px;color:#2f9e6e;font-weight:600}
 .dlgacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.sharebtn{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1a0a0c);font-weight:650}
 .dlgacts .go{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1a0a0c);font-weight:650}
 .mark.jk1{grid-template-columns:1fr;width:62cqw}.mark.jk2{grid-template-columns:1fr 1fr;width:94cqw}
 .mrow .jk{width:auto;border-radius:1cqw;padding:0 1.1cqw;font-size:1.6cqw;font-weight:800;background:rgba(255,255,255,.25);color:inherit;white-space:nowrap}
@@ -362,7 +370,7 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
 </head>
 <body>
 <header class="top">
-  <h1 class="logo"><i></i>Quiz builder<span class="qname" id="qname"></span></h1>
+  <h1 class="logo"><i></i>Quiz Builder<span class="qname" id="qname"></span></h1>
   <nav class="tabs">
     <button data-tab="build" class="on">Build the quiz</button>
     <button data-tab="settings">Quiz settings</button>
@@ -391,12 +399,15 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
     <div class="scol">
       <section class="panel"><h2>Quiz</h2>
         <label>Quiz title<input id="qtitle"></label>
+        <label>Occasion<select id="occasion"></select></label>
+        <div id="occhint"></div>
         <div class="filebar">
+          <button class="sharebtn" data-act="share">Share quiz</button>
           <button data-act="export">Save quiz file</button>
-          <label class="file">Open quiz file<input type="file" accept=".json,application/json" id="importer"></label>
+          <label class="file">Open quiz file<input type="file" accept=".json,.html,application/json,text/html" id="importer"></label>
           <button data-act="blank">Start a new quiz</button>
         </div>
-        <p class="hint2">Your quiz saves itself in this browser as you work. Save a quiz file now and then as a backup.</p>
+        <p class="hint2"><b>Share quiz</b> makes one file to send to someone: they double-click it and press Open. Your quiz saves itself in this browser as you work; save a quiz file now and then as a backup.</p>
         <label class="chk"><input type="checkbox" id="jokers"><span>Use jokers<small>Each team plays one joker to score double on a round of their choice. Set them on the scoring slide while presenting, or on the Teams and scores tab.</small></span></label>
       </section>
       <section class="panel d-gold"><h2>Welcome and winner slides</h2><div id="titlebg"></div></section>
@@ -460,6 +471,7 @@ input[type=color]{padding:4px;height:40px;cursor:pointer}
 </div>
 <div class="toast" id="toast" hidden></div>
 <div class="undobar" id="undobar" role="status" hidden></div>
+<dialog id="impdlg" aria-labelledby="imptitle"><div class="dlg"><h2 id="imptitle">Open this quiz?</h2><p id="impmsg"></p><div class="dlgacts"><button data-act="impsave">Save my current quiz first</button><span style="flex:1"></span><button data-act="impno">Cancel</button><button class="go" data-act="impyes" autofocus>Open it</button></div></div></dialog>
 <dialog id="checkdlg" aria-labelledby="chktitle"><div class="dlg"><h2 id="chktitle">Quiz check</h2><div id="chklist"></div><div class="dlgacts" id="chkacts"></div></div></dialog>
 
 <script>
@@ -471,7 +483,14 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
 const KEY='xmas-quiz-v1';
 const PSTYLES={white:'White frame',gold:'Gold frame',double:'Gold double line',candy:'Candy cane',polaroid:'Polaroid',panel:'Panel',none:'No frame'};
-const THEMES={pine:'Pine forest',cranberry:'Cranberry',frost:'Frosty morning',ginger:'Gingerbread'};
+const THEMES={pine:'Pine forest',cranberry:'Cranberry',frost:'Frosty morning',ginger:'Gingerbread',midnight:'Midnight blue',champagne:'Champagne gold',plum:'Plum',silver:'Silver night',ocean:'Ocean'};
+const OCC={
+  xmas:{name:'Christmas',font:'festive',title:'pine',final:'cranberry',fx:'snow',pal:['pine','cranberry','frost','ginger'],conf:['#f3c34b','#d62839','#ffffff','#2fa36b'],qs:'Which reindeer has a red nose?'},
+  ny:{name:'New Year',font:'elegant',title:'midnight',final:'champagne',fx:'sparkle',pal:['midnight','champagne','plum','silver'],conf:['#f3c34b','#e9e9f2','#b58cff','#ffd98a'],qs:'Which country sees the new year in first?'},
+  any:{name:'Any occasion',font:'bold',title:'ocean',final:'plum',fx:'none',pal:['ocean','plum','midnight','cranberry'],conf:['#f3c34b','#4fc3f7','#ff6f91','#ffffff'],qs:'What is the capital of Australia?'}
+};
+const occ=()=>OCC[S?.occasion]||OCC.xmas;
+const themeOpts=sel=>[...new Set([...occ().pal,...Object.keys(THEMES)])].map(k=>`<option value="${k}"${sel===k?' selected':''}>${THEMES[k]}</option>`).join('');
 
 const FONTS={festive:['Christmas lettering',"'Mountains of Christmas'",1,700],elegant:['Elegant serif',"'Playfair Display'",.8,700],classic:['Classic serif',"'DM Serif Display'",.84,400],bold:['Bold modern',"Montserrat",.68,800],rounded:['Friendly rounded',"Nunito",.76,800],tall:['Tall poster',"Oswald",.86,600],script:['Retro script',"Lobster",.86,400]};
 const QFONTS={rounded:['Friendly rounded (original)','Nunito',1,800],clean:['Clean modern','Inter',.97,700],bold:['Bold modern','Montserrat',.89,800],elegant:['Elegant serif',"'Playfair Display'",1.05,700],classic:['Classic serif',"'DM Serif Display'",1.1,400],tall:['Tall poster','Oswald',1.13,600],script:['Retro script','Lobster',1.13,400],festive:['Christmas lettering',"'Mountains of Christmas'",1.25,700]};
@@ -531,7 +550,7 @@ const SAMPLEQ={text:'Which reindeer has a red nose?',answer:'Rudolph',points:1};
 function applyQFont(){const f=QFONTS[S.qfont]||QFONTS.rounded,de=document.documentElement,st=de.style,z=(QSIZES.find(x=>x[0]===S.qsize)||QSIZES[1])[2];
   st.setProperty('--qf',f[1]);st.setProperty('--qs',f[2]);st.setProperty('--qw',f[3]);st.setProperty('--qk',f[2]*z);
   if(S.qcolor)st.setProperty('--qc',S.qcolor);else st.removeProperty('--qc');de.classList.toggle('qcset',!!S.qcolor)}
-function applyFont(){applyQFont();const f=FONTS[S.font]||FONTS.festive,de=document.documentElement,st=de.style;st.setProperty('--hf',f[1]);st.setProperty('--hs',f[2]);st.setProperty('--hw',f[3]);
+function applyFont(){applyQFont();const f=FONTS[S.font]||FONTS[occ().font],de=document.documentElement,st=de.style;st.setProperty('--hf',f[1]);st.setProperty('--hs',f[2]);st.setProperty('--hw',f[3]);
   if(S.hcolor)st.setProperty('--hc',S.hcolor);else st.removeProperty('--hc');de.classList.toggle('hcset',!!S.hcolor);st.setProperty('--hz',{small:.8,large:1.2}[S.hsize]||1)}
 const WD={
   welcome:['Welcome slide, line above the title',()=>'Welcome to','title'],
@@ -547,7 +566,7 @@ const w=k=>esc((S.words?.[k]||'').trim()||WD[k][1]());
 const Q=(text,answer)=>({id:uid(),text,answer,points:1,image:null,audio:null,start:0,dur:0});
 const team=name=>({id:uid(),name});
 const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
-const newRound=i=>({id:uid(),name:'Round '+(i+1),type:'standard',theme:Object.keys(THEMES)[i%4],reveal:'each',questions:[Q('','')]});
+const newRound=i=>({id:uid(),name:'Round '+(i+1),type:'standard',theme:occ().pal[i%4],reveal:'each',questions:[Q('','')]});
 function blank(){
   return {title:'Christmas Quiz',teams:['Team 1','Team 2'].map(team),scores:{},rounds:[newRound(0)]};
 }
@@ -633,7 +652,7 @@ function boardHTML(rows,showRd){
 function slideHTML(s,rev){
   const r=S.rounds[s.ri],last=S.rounds.length-1,RB=r&&bgOf(r.bg,r.shade,r.box),TB=bgOf(S.titleBg,S.titleShade,S.titleBox);
   switch(s.k){
-    case 'title':return frame('pine',`<p class="kick">${w('welcome')}</p><h1>${esc(S.title)}</h1><p class="sub">${pl(S.rounds.length,'round')} · ${pl(S.teams.length,'team')} · grab a pen</p>`,'big',TB);
+    case 'title':return frame(occ().title,`<p class="kick">${w('welcome')}</p><h1>${esc(S.title)}</h1><p class="sub">${pl(S.rounds.length,'round')} · ${pl(S.teams.length,'team')} · grab a pen</p>`,'big',TB);
     case 'round':return frame(r.theme,`<p class="kick">Round ${s.ri+1} of ${S.rounds.length}</p><h1>${esc(r.name)}</h1><p class="sub">${r.questions.length} question${r.questions.length===1?'':'s'}${r.type==='music'?' · listen carefully':r.type==='picture'?' · look carefully':r.type==='sws'?' · say what you see':''}</p>${jokersIn(s.ri).length?`<p class="sub">Joker played by ${jokersIn(s.ri).map(t=>esc(t.name)).join(' & ')}</p>`:''}`,'big',RB);
     case 'answers':return frame(r.theme,`<p class="kick">Round ${s.ri+1} · ${esc(r.name)}</p><h1>${w('answers')}</h1><p class="sub">${w('answersSub')}</p>`,'big',RB);
     case 'q':return qSlide(s.ri,s.qi,s.ans||rev,s.ans?' · answer':'',s.qo);
@@ -643,8 +662,8 @@ function slideHTML(s,rev){
     case 'board':return frame(r.theme,`<p class="kick">${s.ri===last?'Before the big reveal':'Scores after round '+(s.ri+1)}</p><h2>${w('board')}</h2>${boardHTML(standings(s.ri),true)}`,'',RB);
     case 'final':{
       const rows=standings(last),win=rows.filter(x=>x.rank===1).map(x=>esc(x.t.name));
-      return rev?frame('cranberry',`<p class="kick">${w('champs')}</p><h1>${win.join(' & ')||'Nobody yet'}</h1>${boardHTML(rows,false)}`,'',TB):
-        frame('cranberry',`<p class="kick">After ${pl(S.rounds.length,'round')}</p><h1>${w('drum')}</h1>`,'big',TB);
+      return rev?frame(occ().final,`<p class="kick">${w('champs')}</p><h1>${win.join(' & ')||'Nobody yet'}</h1>${boardHTML(rows,false)}`,'',TB):
+        frame(occ().final,`<p class="kick">After ${pl(S.rounds.length,'round')}</p><h1>${w('drum')}</h1>`,'big',TB);
     }
   }
   return '';
@@ -665,13 +684,16 @@ function renderBuild(){
     <p class="hint2">${{match:'"Round 1 · Question 1" stays as it is now, and "Question 1" on slides with hidden text uses the heading colour (gold, or red on light panels).',auto:"Each round picks a bright colour from its own background picture, made lighter on dark panels and deeper on light ones. Rounds without a picture use the heading colour.",custom:'Used for "Round 1 · Question 1" and for "Question 1" on slides with hidden text, in every round.'}[S.qncol||'match']}</p>
     <div class="hrow"><label>Text colour<input type="color" id="qcolor" value="${S.qcolor||'#ffffff'}"></label><label>Text size<select id="qsize">${QSIZES.map(([v,l])=>`<option value="${v}"${(S.qsize||'normal')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
     ${S.qcolor?'<button data-act="qcreset">Go back to the original colours</button>':'<p class="hint2">Question text is white, or dark on light panels, until you pick a colour. The font and size also apply to the answer.</p>'}`;
-  $('#hfont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${(S.font||'festive')===k?' selected':''}>${f[0]}</option>`).join('');
+  $('#occasion').innerHTML=Object.entries(OCC).map(([k,o])=>`<option value="${k}"${occ()===o?' selected':''}>${o.name}</option>`).join('');
+  {const o=occ(),off=S.rounds.some(r=>!o.pal.includes(r.theme));const oh=$('#occhint'),ohh=`<p class="hint2">Sets the ${o.fx==='snow'?'falling snow':o.fx==='sparkle'?'falling sparkles':'background effects'}, the default heading font, and the colours of the welcome and winner slides.</p>${off?`<button data-act="occrecolour">Use ${o.name} colours for all rounds</button>`:''}`;if(oh._h!==ohh){oh.innerHTML=ohh;oh._h=ohh}
+   const qsm=$('.qsample');if(qsm)qsm.textContent=o.qs}
+  $('#hfont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${(S.font||occ().font)===k?' selected':''}>${f[0]}</option>`).join('');
   $('#titlebg').innerHTML=bgRow(S.titleBg,S.titleShade,S.titleBox,'data-t="1"','Background picture')+lowNote(S.titleBg,'bg');
   $('#rounds').innerHTML=S.rounds.map((r,ri)=>`<section class="rnd th-${r.theme} ${ri===sel.r?'on':''}">
     <div class="rh"><span class="num" title="Drag to move this round">${ri+1}</span><input class="rname" data-r="${ri}" data-rf="name" value="${esc(r.name)}" aria-label="Round ${ri+1} name">${r.type==='music'?'<span class="rtag">Music</span>':r.type==='picture'?'<span class="rtag">Pictures</span>':r.type==='sws'?'<span class="rtag">Say what you see</span>':''}<span class="rdone" data-rdone="${ri}">${rdoneHTML(r)}</span></div>
     <div class="ropts">
       <label>Type<select data-r="${ri}" data-rf="type"><option value="standard"${r.type==='standard'?' selected':''}>Standard</option><option value="music"${r.type==='music'?' selected':''}>Music</option><option value="picture"${r.type==='picture'?' selected':''}>Pictures</option><option value="sws"${r.type==='sws'?' selected':''}>Say what you see</option></select></label>
-      <label>Colour<select data-r="${ri}" data-rf="theme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${r.theme===k?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label>Colour<select data-r="${ri}" data-rf="theme">${themeOpts(r.theme)}</select></label>
       <label>Answers<select data-r="${ri}" data-rf="reveal"><option value="each"${r.reveal==='each'?' selected':''}>After each</option><option value="end"${r.reveal==='end'?' selected':''}>End of round</option></select></label>
       <label>Pictures<select data-r="${ri}" data-rf="pstyle">${Object.entries(PSTYLES).map(([k,v])=>`<option value="${k}"${(r.pstyle||'white')===k?' selected':''}>${v}</option>`).join('')}</select></label>
     </div>
@@ -1001,12 +1023,18 @@ function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devic
 addEventListener('resize',size);
 function startSnow(){if(still)return;size();flakes=Array.from({length:120},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.2+.7,s:Math.random()*.0011+.0005,w:Math.random()*6.28}));cancelAnimationFrame(raf);loop()}
 function loop(){
-  const W=cv.width,H=cv.height,d=devicePixelRatio;cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.75)';
-  for(const f of flakes){f.y+=f.s;f.w+=.012;if(f.y>1.02){f.y=-.02;f.x=Math.random()}cx.beginPath();cx.arc((f.x+Math.sin(f.w)*.012)*W,f.y*H,f.r*d,0,6.283);cx.fill()}
+  const W=cv.width,H=cv.height,d=devicePixelRatio,fx=occ().fx;cx.clearRect(0,0,W,H);
+  if(fx==='snow'){cx.fillStyle='rgba(255,255,255,.75)';
+    for(const f of flakes){f.y+=f.s;f.w+=.012;if(f.y>1.02){f.y=-.02;f.x=Math.random()}cx.beginPath();cx.arc((f.x+Math.sin(f.w)*.012)*W,f.y*H,f.r*d,0,6.283);cx.fill()}}
+  else if(fx==='sparkle'){let i=0;
+    for(const f of flakes){if(i++%2)continue;f.y+=f.s*.55;f.w+=.03;if(f.y>1.02){f.y=-.02;f.x=Math.random()}
+      const a=.25+.75*Math.abs(Math.sin(f.w*1.7)),x=(f.x+Math.sin(f.w*.4)*.006)*W,y=f.y*H,r=f.r*d*1.1;
+      cx.fillStyle=(i%4<2?'rgba(255,214,120,':'rgba(235,235,250,')+a+')';
+      cx.beginPath();cx.moveTo(x,y-r*2.6);cx.lineTo(x+r*.55,y-r*.55);cx.lineTo(x+r*2.6,y);cx.lineTo(x+r*.55,y+r*.55);cx.lineTo(x,y+r*2.6);cx.lineTo(x-r*.55,y+r*.55);cx.lineTo(x-r*2.6,y);cx.lineTo(x-r*.55,y-r*.55);cx.closePath();cx.fill()}}
   for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.0003;b.a+=b.va;cx.save();cx.translate(b.x*W,b.y*H);cx.rotate(b.a);cx.fillStyle=b.c;cx.fillRect(-5*d,-3*d,10*d,6*d);cx.restore()}
   bits=bits.filter(b=>b.y<1.1);raf=requestAnimationFrame(loop);
 }
-function confetti(){if(still)return;const C=['#f3c34b','#d62839','#ffffff','#2fa36b'];for(let i=0;i<200;i++)bits.push({x:.5+(Math.random()-.5)*.3,y:.6,vx:(Math.random()-.5)*.014,vy:-Math.random()*.02-.006,a:0,va:(Math.random()-.5)*.3,c:C[i%4]})}
+function confetti(){if(still)return;const C=occ().conf;for(let i=0;i<200;i++)bits.push({x:.5+(Math.random()-.5)*.3,y:.6,vx:(Math.random()-.5)*.014,vy:-Math.random()*.02-.006,a:0,va:(Math.random()-.5)*.3,c:C[i%4]})}
 
 /* helpers */
 let toastT;
@@ -1084,12 +1112,64 @@ async function exportQuiz(){
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
   toast('Quiz file saved, with pictures and clips, to your Downloads folder');
 }
+async function readQuizFile(file){
+  let t=await file.text();
+  if(t.trimStart().startsWith('<')){const m=t.match(/<script id="quizdata" type="application\/json">([\s\S]*?)<\/script>/);if(!m)throw 0;t=m[1]}
+  const d=JSON.parse(t);if(!d.quiz||!Array.isArray(d.quiz.rounds))throw 0;return d;
+}
+async function importData(d){
+  for(const [id,u] of Object.entries(d.media||{}))await putMedia(id,fromDataURL(u));
+  S=d.quiz;S.scores=S.scores||{};save();sel={r:0,q:0};setTab('build');applyFont();toast('Quiz opened');fillAccents();fillRatios();
+}
 async function importQuiz(file){
-  try{
-    const d=JSON.parse(await file.text());if(!d.quiz||!Array.isArray(d.quiz.rounds))throw 0;
-    for(const [id,u] of Object.entries(d.media||{}))await putMedia(id,fromDataURL(u));
-    S=d.quiz;S.scores=S.scores||{};save();sel={r:0,q:0};setTab('build');toast('Quiz opened');fillAccents();fillRatios();
-  }catch(e){toast('That file is not a quiz file from this app')}
+  let d;try{d=await readQuizFile(file)}catch(e){toast('That file is not a quiz file from this app');return}
+  await importData(d);
+}
+/* a quiz arriving from a shared package or a dropped file: ask before replacing the quiz here */
+let impPending=null;
+const quizEmpty=()=>S.rounds.every(r=>r.questions.every(q=>!q.text.trim()&&!String(q.answer??'').trim()&&!q.image&&!q.audio&&!q.yt));
+function askImport(d,done=()=>{}){
+  if(!d?.quiz||!Array.isArray(d.quiz.rounds)){toast('That is not a quiz from this app');done(false);return}
+  if(quizEmpty()){importData(d).then(()=>done(true));return}
+  const n=d.quiz.rounds.reduce((a,r)=>a+r.questions.length,0);
+  $('#impmsg').innerHTML=`<b>${esc(d.quiz.title||'Untitled quiz')}</b>, with ${pl(d.quiz.rounds.length,'round')} and ${pl(n,'question')}.<br>It replaces the quiz in this browser now${S.title?` (<b>${esc(S.title)}</b>)`:''}. To keep that one, save it as a file first.`;
+  impPending={d,done};const g=$('#impdlg');if(!g.open)g.showModal();
+}
+const SITE='https://milesavebury.github.io/QuizBuilder/';
+async function shareQuiz(){
+  toast('Preparing your quiz to share…');
+  const m={};for(const id of usedIds())if(blobs.has(id))m[id]=await toDataURL(blobs.get(id));
+  const data=JSON.stringify({app:'christmas-quiz',v:1,quiz:{...S,scores:{},joker:{}},media:m}).replace(/</g,'\\u003c');
+  const app=location.protocol.startsWith('http')?location.origin+location.pathname:SITE;
+  const t=esc(S.title||'A quiz');
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -10%,#2f4594,#121a48 55%,#060a20);color:#fff}
+main{max-width:560px;padding:40px 28px;text-align:center}
+.k{color:#f3c34b;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;margin:0}
+h1{font-size:46px;line-height:1.1;margin:12px 0 30px}
+button{font:inherit;font-size:22px;font-weight:700;padding:18px 40px;border:0;border-radius:14px;background:#f3c34b;color:#2a1c00;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+button:hover{filter:brightness(1.07)}button:disabled{opacity:.6;cursor:default}
+#msg{min-height:1.5em;margin:22px 0 0;font-weight:600}
+.s{opacity:.72;font-size:14px;margin-top:30px}
+</style></head><body><main><p class="k">A quiz for you</p><h1>${t}</h1>
+<button id="go">Open the quiz</button><p id="msg" role="status"></p>
+<p class="s">This opens the quiz in a new tab of your web browser, ready to present. You need to be online. Nothing is uploaded: the quiz goes straight from this file into the quiz app on this computer.</p></main>
+<script id="quizdata" type="application/json">${data}<\/script>
+<script>
+var APP=${JSON.stringify(app)},ORIGIN=new URL(APP).origin,go=document.getElementById('go'),msg=document.getElementById('msg'),w=null,sent=false,t=0;
+addEventListener('message',function(e){if(e.origin!==ORIGIN||!w||e.source!==w||!e.data)return;
+  if(e.data.t==='import-ready'&&!sent){sent=true;msg.textContent='Sending the quiz…';w.postMessage({t:'import-quiz',data:JSON.parse(document.getElementById('quizdata').textContent)},ORIGIN)}
+  else if(e.data.t==='import-done'){clearTimeout(t);msg.textContent='Done! The quiz is open in the other tab. You can close this one.';go.disabled=false;go.textContent='Open it again'}
+  else if(e.data.t==='import-cancel'){clearTimeout(t);msg.textContent='Cancelled. Nothing was changed.';go.disabled=false}});
+go.onclick=function(){sent=false;w=window.open(APP+'#import','_blank');
+  if(!w){msg.textContent='Your browser blocked the new tab. Allow pop-ups for this file, then press the button again.';return}
+  go.disabled=true;msg.textContent='Opening the quiz app…';clearTimeout(t);
+  t=setTimeout(function(){if(!sent){msg.textContent='Still waiting. Check you are online, then press the button again.';go.disabled=false}},25000)};
+<\/script></body></html>`;
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  const a=document.createElement('a');a.href=url;a.download=((S.title||'quiz').replace(/[^\w\- ]+/g,'').trim()||'quiz')+'.html';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  toast('Saved to your Downloads folder. Send that one file: they double-click it and press Open the quiz.');
 }
 async function upload(kind,file){
   const q=curQ();if(!q||!file)return;
@@ -1214,6 +1294,11 @@ document.addEventListener('click',e=>{
     case 'rmimg':snap('Picture removed');curQ().image=null;save();renderBuild();break;
     case 'rmaudio':{stopAudio();snap('Sound clip removed');const q=curQ();q.audio=null;delete q.yt;delete q.ytUrl;delete q.ytTitle;delete q.ytErr;save();renderBuild();break}
     case 'ythide':stopAudio();break;
+    case 'occrecolour':snap('Round colours changed');S.rounds.forEach((r,i)=>r.theme=occ().pal[i%4]);save();renderBuild();break;
+    case 'share':shareQuiz();break;
+    case 'impyes':{const d=$('#impdlg');d.close();const f=impPending;impPending=null;if(f)importData(f.d).then(()=>f.done(true));break}
+    case 'impno':{$('#impdlg').close();const f=impPending;impPending=null;f?.done(false);break}
+    case 'impsave':exportQuiz();break;
     case 'rmdivimg':{const q=curQ();if(q?.div){snap('Divider picture removed');q.div.image=null;prevAns='div';save();renderBuild()}break}
     case 'addteam':S.teams.push(team('Team '+(S.teams.length+1)));save();renderTeams();$$('#teamlist input').pop()?.select();break;
     case 'rmteam':confirmClick(b,()=>{snap(`${S.teams.find(t=>t.id===b.dataset.t)?.name||'Team'} removed`);S.teams=S.teams.filter(t=>t.id!==b.dataset.t);save();renderTeams()});break;
@@ -1264,6 +1349,7 @@ document.addEventListener('change',e=>{
   if('bgup' in d&&el.files[0]){const f=el.files[0],id=uid();putMedia(id,f).then(()=>{if(d.t){S.titleBg=id;toast('Shown on the welcome and winner slides')}else{S.rounds[+d.r].bg=id;sel={r:+d.r,q:0}}save();renderBuild();fillAccents();fillRatios()});return}
   if(el.id==='importer'){importQuiz(el.files[0]);el.value='';return}
   if(el.id==='hfont'){S.font=el.value;save();applyFont();return}
+  if(el.id==='occasion'){const old=occ();if((S.font||old.font)===old.font)delete S.font;S.occasion=el.value;save();applyFont();renderBuild();return}
   if(el.id==='qfont'){S.qfont=el.value;save();applyFont();showSign('q');return}
   if(el.id==='qncol'){S.qncol=el.value;save();renderBuild();showSign('q');if(el.value==='auto')fillAccents();return}
   if(el.id==='qsize'){S.qsize=el.value;save();applyFont();showSign('q');return}
@@ -1302,6 +1388,18 @@ if(AUD){
   renderBuild();
   updCheck();
   loadMedia().then(()=>{mediaReady=true;updCheck();fillAccents();fillRatios();if(!$('#build').hidden)renderEditor()});
+  if(location.hash==='#import'){
+    history.replaceState(null,'',location.pathname+location.search);
+    if(window.opener){
+      addEventListener('message',e=>{if(e.source!==window.opener||e.data?.t!=='import-quiz')return;
+        askImport(e.data.data,ok=>{try{window.opener?.postMessage({t:ok?'import-done':'import-cancel'},'*')}catch(_){}})});
+      try{window.opener.postMessage({t:'import-ready'},'*')}catch(_){}
+    }
+  }
+  addEventListener('dragover',e=>{if(mode==='build'&&[...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+  addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(mode!=='build'||!f||e.target.closest?.('input[type=file]'))return;
+    e.preventDefault();if(f.type.startsWith('image/')||f.type.startsWith('audio/')){toast('To add a picture or clip, use the buttons in the question builder');return}
+    readQuizFile(f).then(d=>askImport(d),()=>toast('That file is not a quiz file from this app'))});
 }
 }
 </script>
